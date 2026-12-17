@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 // Red (markup) is never used here: it is reserved for feedback pins.
 export type ProjectStatus = 'planning' | 'in_progress' | 'review' | 'done';
 export type DeliverableStatus = 'pending' | 'approved' | 'changes_requested';
-export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'overdue';
+export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'overdue' | 'void';
 export type Status = ProjectStatus | DeliverableStatus | InvoiceStatus;
 
 type Tone = 'neutral' | 'ink' | 'approved' | 'changes' | 'danger';
@@ -21,6 +21,7 @@ const statuses: Record<Status, { label: string; tone: Tone }> = {
     sent: { label: 'Sent', tone: 'ink' },
     paid: { label: 'Paid', tone: 'approved' },
     overdue: { label: 'Overdue', tone: 'danger' },
+    void: { label: 'Void', tone: 'neutral' },
 };
 
 const tones: Record<Tone, string> = {

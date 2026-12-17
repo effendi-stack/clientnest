@@ -28,7 +28,7 @@ beforeEach(function () {
 it('lets team members create projects and stores the budget in sen', function () {
     $this->actingAs($this->member)
         ->post('/projects', [
-            'name' => 'Homepage redesign',
+            'name' => 'Loyalty card redesign',
             'client_id' => $this->client->id,
             'status' => 'planning',
             'due_date' => '2027-01-08',
@@ -37,7 +37,7 @@ it('lets team members create projects and stores the budget in sen', function ()
         ->assertRedirect()
         ->assertSessionHas('success', 'Project created.');
 
-    $project = Project::where('name', 'Homepage redesign')->firstOrFail();
+    $project = Project::where('name', 'Loyalty card redesign')->firstOrFail();
 
     expect($project->budget_cents)->toBe(1_850_050)
         ->and($project->workspace_id)->toBe($this->workspace->id)

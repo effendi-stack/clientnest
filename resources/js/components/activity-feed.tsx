@@ -1,9 +1,10 @@
 import { statusLabel, type ProjectStatus } from '@/components/status-badge';
 import { timeAgo } from '@/lib/format';
+import { formatMoneyExact } from '@/lib/invoice-math';
 import { cn } from '@/lib/utils';
 import { type FeedItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { Check, FilePlus2, FolderPlus, MessageSquare, MessageSquareWarning, RefreshCw, UserPlus, type LucideIcon } from 'lucide-react';
+import { Check, FilePlus2, FolderPlus, MessageSquare, MessageSquareWarning, ReceiptText, RefreshCw, UserPlus, type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 const icons: Record<string, { icon: LucideIcon; tone: string }> = {
@@ -15,6 +16,9 @@ const icons: Record<string, { icon: LucideIcon; tone: string }> = {
     'deliverable.changes_requested': { icon: MessageSquareWarning, tone: 'text-changes' },
     'member.added': { icon: UserPlus, tone: 'text-muted-foreground' },
     'comment.added': { icon: MessageSquare, tone: 'text-markup' },
+    'invoice.sent': { icon: ReceiptText, tone: 'text-foreground' },
+    'invoice.paid': { icon: Check, tone: 'text-approved' },
+    'invoice.voided': { icon: ReceiptText, tone: 'text-muted-foreground' },
 };
 
 function describe(item: FeedItem, showProject: boolean): ReactNode {
@@ -76,6 +80,30 @@ function describe(item: FeedItem, showProject: boolean): ReactNode {
                     {on}
                 </>
             );
+        case 'invoice.sent':
+        case 'invoice.paid':
+        case 'invoice.voided': {
+            const verb = { 'invoice.sent': 'sent', 'invoice.paid': 'paid', 'invoice.voided': 'voided' }[item.action];
+            const invoice = (
+                <span className="font-medium">
+                    {m.number} ({formatMoneyExact(Number(m.total ?? 0))})
+                </span>
+            );
+            // A card payment arrives from Stripe with no signed-in user.
+            if (item.action === 'invoice.paid' && !item.user)
+                return (
+                    <>
+                        {invoice} was paid by card{on}
+                    </>
+                );
+            return (
+                <>
+                    {who} {verb} {invoice}
+                    {item.action === 'invoice.paid' && m.via === 'bank_transfer' && ' by bank transfer'}
+                    {on}
+                </>
+            );
+        }
         case 'member.added':
             return (
                 <>
@@ -89,6 +117,7 @@ function describe(item: FeedItem, showProject: boolean): ReactNode {
 
 function href(item: FeedItem) {
     if (!item.project_id) return null;
+    if (item.action.startsWith('invoice.')) return item.subject_id ? route('invoices.show', item.subject_id) : null;
     if (item.action.startsWith('deliverable.') || item.action === 'version.uploaded' || item.action === 'comment.added') {
         return route('projects.deliverables.show', [item.project_id, item.subject_id]);
     }

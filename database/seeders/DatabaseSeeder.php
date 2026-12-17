@@ -3,6 +3,9 @@
 namespace Database\Seeders;
 
 use App\Actions\DecideDeliverable;
+use App\Actions\MarkInvoicePaid;
+use App\Actions\SaveInvoice;
+use App\Actions\SendInvoice;
 use App\Actions\UploadDeliverableVersion;
 use App\Enums\DeliverableStatus;
 use App\Enums\WorkspaceRole;
@@ -82,6 +85,7 @@ class DatabaseSeeder extends Seeder
             }
 
             $this->seedDesigns($studio, $byName, $admin, $member, $clientUser);
+            $this->seedInvoices($studio, $byName, $admin, $clientUser);
 
             // A second agency where Nadia freelances as a team member: shows the workspace switcher.
             $partnerOwner = User::factory()->create(['name' => 'Lim Wei Jie', 'email' => 'weijie@riverside.test']);
@@ -209,5 +213,63 @@ class DatabaseSeeder extends Seeder
         Carbon::setTestNow();
         Auth::logout();
         Activity::query()->withoutGlobalScopes()->whereNull('user_id')->delete();
+    }
+
+    /**
+     * One invoice in every state: paid by card, paid by bank transfer, open, overdue, draft.
+     * Built with the real actions, so numbers, totals and history are exactly as in the app.
+     *
+     * @param  array<string, Project>  $projects
+     */
+    private function seedInvoices(Workspace $studio, array $projects, User $admin, User $client): void
+    {
+        Notification::fake();
+        Auth::login($admin);
+        $admin->switchWorkspace($studio);
+        $base = now();
+
+        // [project, lines [description, qty, RM], SST?, sent days ago, terms in days, paid: [days ago, via, by]|null, notes]
+        $invoices = [
+            ['Menu and signage', [['Menu board design (3 boards)', 3, 650], ['Window signage, two sizes', 1, 1100], ['Print supervision', 2.5, 120]], false, 50, 14, [45, 'card', $client], null],
+            ['Product launch site', [['One-page launch site design and build', 1, 7800], ['Product photography retouching', 24, 45]], true, 30, 14, [22, 'bank_transfer', $admin], null],
+            ['Investor deck', [['Deck story and structure workshop', 1, 1500], ['Slide design, 18 slides', 18, 220], ['Financial summary charts', 4, 180]], false, 28, 14, null, null],
+            ['Brand refresh', [['Deposit: 40% of brand refresh', 1, 4800]], true, 12, 7, [5, 'bank_transfer', $admin], null],
+            ['Homepage redesign', [['Deposit: 50% of homepage redesign', 1, 9250]], true, 2, 14, null, 'Bank transfer to Maybank 5140 1234 5678 (Studio Lantern Sdn Bhd), or pay by card with the button on this page.'],
+        ];
+
+        foreach ($invoices as [$projectName, $lines, $sst, $sentDaysAgo, $terms, $paid, $notes]) {
+            Carbon::setTestNow($base->copy()->subDays($sentDaysAgo)->setTime(9, 30));
+            $invoice = app(SaveInvoice::class)->handle($admin, [
+                'project_id' => $projects[$projectName]->id,
+                'issue_date' => today()->toDateString(),
+                'due_date' => today()->addDays($terms)->toDateString(),
+                'tax_rate_bp' => $sst ? 800 : 0,
+                'notes' => $notes,
+                'items' => array_map(fn ($l) => ['description' => $l[0], 'quantity' => (string) $l[1], 'unit_cents' => $l[2] * 100], $lines),
+            ]);
+            $invoice = app(SendInvoice::class)->handle($invoice, $admin);
+
+            if ($paid) {
+                [$daysAgo, $via, $by] = $paid;
+                Carbon::setTestNow($base->copy()->subDays($daysAgo)->setTime(15, 40));
+                app(MarkInvoicePaid::class)->handle($invoice, $via, $by, $via === 'card' ? 'pi_demo_'.$invoice->id : null);
+            }
+        }
+
+        Carbon::setTestNow($base->copy()->subHours(3));
+        app(SaveInvoice::class)->handle($admin, [
+            'project_id' => $projects['E-commerce revamp']->id,
+            'issue_date' => today()->toDateString(),
+            'due_date' => today()->addDays(14)->toDateString(),
+            'tax_rate_bp' => 800,
+            'notes' => null,
+            'items' => [
+                ['description' => 'Milestone 1: product page and size guide designs', 'quantity' => '1', 'unit_cents' => 1200000],
+                ['description' => 'Usability testing sessions', 'quantity' => '3', 'unit_cents' => 85000],
+            ],
+        ]);
+
+        Carbon::setTestNow();
+        Auth::logout();
     }
 }

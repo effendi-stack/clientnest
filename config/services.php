@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'stripe' => [
+        // Test-mode keys (sk_test_..., whsec_...). Card payments are hidden until a key is set.
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
 ];

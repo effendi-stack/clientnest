@@ -24,6 +24,7 @@ export interface NavItem {
 export interface Flash {
     success: string | null;
     error: string | null;
+    info?: string | null;
 }
 
 export interface SharedData {
@@ -140,4 +141,45 @@ export interface Viewer {
     id: number;
     name: string;
     role: WorkspaceRole | null;
+}
+
+export type InvoiceDisplayStatus = 'draft' | 'sent' | 'paid' | 'overdue' | 'void';
+
+export interface InvoiceSummary {
+    id: number;
+    number: string | null;
+    status: InvoiceDisplayStatus;
+    issue_date: string;
+    due_date: string;
+    total_cents: number;
+    currency: string;
+    paid_at: string | null;
+    project: { id: number; name: string; client: string | null } | null;
+}
+
+export interface InvoiceLine {
+    id?: number;
+    description: string;
+    quantity: number;
+    unit_cents: number;
+    amount_cents?: number;
+}
+
+export interface InvoiceDetail extends InvoiceSummary {
+    subtotal_cents: number;
+    tax_cents: number;
+    tax_rate_bp: number;
+    notes: string | null;
+    sent_at: string | null;
+    paid_via: 'card' | 'bank_transfer' | null;
+    payer: { id: number; name: string } | null;
+    voided_at: string | null;
+    items: InvoiceLine[];
+    client_contact: { contact_name: string | null; contact_email: string | null } | null;
+}
+
+export interface ProjectOption {
+    id: number;
+    name: string;
+    client: string | null;
 }

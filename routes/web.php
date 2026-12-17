@@ -5,8 +5,11 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DesignSystemController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SwitchWorkspaceController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -27,6 +30,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('projects/{project}/deliverables/{deliverable}', [DeliverableController::class, 'show'])->name('projects.deliverables.show');
         Route::post('projects/{project}/deliverables/{deliverable}/versions', [DeliverableController::class, 'storeVersion'])->name('projects.deliverables.versions.store');
         Route::post('projects/{project}/deliverables/{deliverable}/decision', [DeliverableController::class, 'decide'])->name('projects.deliverables.decide');
+        Route::resource('invoices', InvoiceController::class);
+        Route::post('invoices/{invoice}/send', [InvoiceController::class, 'send'])->name('invoices.send');
+        Route::post('invoices/{invoice}/mark-paid', [InvoiceController::class, 'markPaid'])->name('invoices.mark-paid');
+        Route::post('invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void');
+        Route::post('invoices/{invoice}/checkout', [InvoiceController::class, 'checkout'])->name('invoices.checkout');
+        Route::get('invoices/{invoice}/payment', [InvoiceController::class, 'paymentReturn'])->name('invoices.payment-return');
         Route::post('projects/{project}/deliverables/{deliverable}/comments', [CommentController::class, 'store'])->name('projects.deliverables.comments.store');
         Route::patch('projects/{project}/deliverables/{deliverable}/comments/{comment}/resolve', [CommentController::class, 'resolve'])->name('projects.deliverables.comments.resolve');
         Route::delete('projects/{project}/deliverables/{deliverable}/comments/{comment}', [CommentController::class, 'destroy'])->name('projects.deliverables.comments.destroy');
@@ -44,3 +53,8 @@ Route::middleware(['auth'])->group(function () {
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+
+// Stripe calls this directly: no session or CSRF token, verified by its signature instead.
+Route::post('stripe/webhook', StripeWebhookController::class)
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->name('stripe.webhook');

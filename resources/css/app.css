@@ -237,3 +237,31 @@
         animation: none;
     }
 }
+
+/* Printing an invoice prints just the paper, not the app around it. */
+@media print {
+    @page {
+        margin: 14mm;
+    }
+
+    body:has(.invoice-paper) * {
+        visibility: hidden;
+    }
+
+    .invoice-paper,
+    .invoice-paper * {
+        visibility: visible;
+    }
+
+    .invoice-paper {
+        position: absolute;
+        inset: 0 auto auto 0;
+        max-width: none;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    .invoice-paper .animate-stamp {
+        animation: none;
+    }
+}

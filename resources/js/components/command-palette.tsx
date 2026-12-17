@@ -5,7 +5,22 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { modKeyLabel, useHotkeys } from '@/hooks/use-hotkeys';
 import { type SharedData } from '@/types';
 import { router, usePage } from '@inertiajs/react';
-import { Building2, FolderKanban, KeyRound, Keyboard, LayoutGrid, LogOut, Monitor, Moon, Palette, Plus, Sun, SunMoon, User } from 'lucide-react';
+import {
+    Building2,
+    FolderKanban,
+    KeyRound,
+    Keyboard,
+    LayoutGrid,
+    LogOut,
+    Monitor,
+    Moon,
+    Palette,
+    Plus,
+    ReceiptText,
+    Sun,
+    SunMoon,
+    User,
+} from 'lucide-react';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 type Ctx = { openPalette: () => void; openShortcuts: () => void };
@@ -15,6 +30,7 @@ export const useCommandPalette = () => useContext(CommandPaletteContext);
 const pages = [
     { label: 'Dashboard', href: '/dashboard', icon: LayoutGrid, shortcut: ['G', 'D'] },
     { label: 'Projects', href: '/projects', icon: FolderKanban, shortcut: ['G', 'P'] },
+    { label: 'Invoices', href: '/invoices', icon: ReceiptText, shortcut: ['G', 'I'] },
     { label: 'Clients', href: '/clients', icon: Building2, shortcut: ['G', 'C'], staffOnly: true },
     { label: 'Design system', href: '/design-system', icon: Palette, shortcut: ['G', 'S'] },
     { label: 'Profile settings', href: '/settings/profile', icon: User },
@@ -27,6 +43,7 @@ const shortcuts = [
     { keys: ['?'], label: 'Show keyboard shortcuts' },
     { keys: ['G', 'D'], label: 'Go to dashboard' },
     { keys: ['G', 'P'], label: 'Go to projects' },
+    { keys: ['G', 'I'], label: 'Go to invoices' },
     { keys: ['G', 'C'], label: 'Go to clients' },
     { keys: ['G', 'S'], label: 'Go to design system' },
 ];
@@ -48,6 +65,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         '?': () => setShortcutsOpen(true),
         'g d': () => router.visit('/dashboard'),
         'g p': () => router.visit('/projects'),
+        'g i': () => router.visit('/invoices'),
         'g c': () => isStaff && router.visit('/clients'),
         'g s': () => router.visit('/design-system'),
     });
@@ -74,6 +92,9 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                             </CommandItem>
                             <CommandItem value="Add client" onSelect={() => run(() => router.visit('/clients?new=1'))}>
                                 <Plus className="text-muted-foreground" /> Add client
+                            </CommandItem>
+                            <CommandItem value="Create invoice" onSelect={() => run(() => router.visit('/invoices/create'))}>
+                                <Plus className="text-muted-foreground" /> Create invoice
                             </CommandItem>
                         </CommandGroup>
                     )}

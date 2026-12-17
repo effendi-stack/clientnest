@@ -43,6 +43,11 @@ class Project extends Model
         return $this->belongsToMany(User::class)->withTimestamps();
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function deliverables(): HasMany
     {
         return $this->hasMany(Deliverable::class);

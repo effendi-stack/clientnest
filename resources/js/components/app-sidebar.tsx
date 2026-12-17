@@ -4,7 +4,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/compone
 import { WorkspaceSwitcher } from '@/components/workspace-switcher';
 import { type NavItem, type SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
-import { Building2, FolderKanban, LayoutGrid, Palette } from 'lucide-react';
+import { Building2, FolderKanban, LayoutGrid, Palette, ReceiptText } from 'lucide-react';
 
 export function AppSidebar() {
     const { workspace } = usePage<SharedData>().props;
@@ -13,6 +13,7 @@ export function AppSidebar() {
     const items: NavItem[] = [
         { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
         { title: 'Projects', url: '/projects', icon: FolderKanban },
+        { title: 'Invoices', url: '/invoices', icon: ReceiptText },
         ...(isStaff ? [{ title: 'Clients', url: '/clients', icon: Building2 }] : []),
         { title: 'Design system', url: '/design-system', icon: Palette },
     ];
