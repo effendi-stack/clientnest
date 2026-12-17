@@ -41,6 +41,13 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'workspace' => fn () => $request->user()?->currentWorkspace ? [
+                'id' => $request->user()->currentWorkspace->id,
+                'name' => $request->user()->currentWorkspace->name,
+                'role' => $request->user()->currentRole()?->value,
+            ] : null,
+            'workspaces' => fn () => $request->user()?->workspaces()->orderBy('name')->get(['workspaces.id', 'workspaces.name'])
+                ->map(fn ($w) => ['id' => $w->id, 'name' => $w->name, 'role' => $w->pivot->role->value]) ?? [],
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

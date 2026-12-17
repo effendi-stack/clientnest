@@ -36,6 +36,12 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      */
+    /** Give the user their own workspace, as admin, and work inside it. */
+    public function withWorkspace(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->createPersonalWorkspace());
+    }
+
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [

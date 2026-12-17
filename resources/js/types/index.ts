@@ -30,6 +30,8 @@ export interface SharedData {
     name: string;
     auth: Auth;
     flash: Flash;
+    workspace: WorkspaceSummary | null;
+    workspaces: WorkspaceSummary[];
     [key: string]: unknown;
 }
 
@@ -42,4 +44,38 @@ export interface User {
     created_at: string;
     updated_at: string;
     [key: string]: unknown; // This allows for additional properties...
+}
+
+export type WorkspaceRole = 'admin' | 'member' | 'client';
+
+export interface WorkspaceSummary {
+    id: number;
+    name: string;
+    role: WorkspaceRole;
+}
+
+export interface ClientOption {
+    id: number;
+    name: string;
+}
+
+export interface ProjectMember {
+    id: number;
+    name: string;
+    email: string;
+    role: WorkspaceRole | null;
+}
+
+export interface Project {
+    id: number;
+    name: string;
+    description: string | null;
+    status: 'planning' | 'in_progress' | 'review' | 'done';
+    due_date: string | null;
+    /** Only sent to agency staff. */
+    budget_cents?: number;
+    client?: ClientOption;
+    members?: ProjectMember[];
+    members_count?: number;
+    can: { update: boolean; delete: boolean };
 }
