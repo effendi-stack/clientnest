@@ -1,18 +1,24 @@
 import { ActivityFeed } from '@/components/activity-feed';
+import { CommentThreads } from '@/components/comments/comment-threads';
+import { PinComposer } from '@/components/comments/pin-composer';
+import { PinMarker } from '@/components/comments/pin-marker';
 import { FormField } from '@/components/form-field';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { Textarea } from '@/components/ui/textarea';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { UploadDesignDialog } from '@/components/upload-design-dialog';
 import { useHotkeys } from '@/hooks/use-hotkeys';
+import { useInitials } from '@/hooks/use-initials';
+import { useLiveDeliverable } from '@/hooks/use-live-deliverable';
 import AppLayout from '@/layouts/app-layout';
 import { formatBytes, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type DeliverableStatus, type DeliverableVersion, type FeedItem } from '@/types';
-import { Head, useForm } from '@inertiajs/react';
-import { Check, Download, FileText, LoaderCircle, Maximize2, MessageSquareWarning, Minimize2, Upload } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { type CommentThread, type DeliverableStatus, type DeliverableVersion, type FeedItem, type SharedData } from '@/types';
+import { Head, useForm, usePage } from '@inertiajs/react';
+import { Check, Download, FileText, LoaderCircle, Maximize2, MessageSquarePlus, MessageSquareWarning, Minimize2, Upload } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 
 interface Props {
     project: { id: number; name: string; client: string | null };
@@ -27,6 +33,7 @@ interface Props {
         versions: DeliverableVersion[];
     };
     history: FeedItem[];
+    comments: CommentThread[];
     can: { upload: boolean; decide: boolean };
     maxUploadKb: number;
 }
@@ -93,12 +100,20 @@ function ReviewPanel({ projectId, deliverable }: { projectId: number; deliverabl
     );
 }
 
-export default function DeliverableShow({ project, deliverable, history, can, maxUploadKb }: Props) {
+export default function DeliverableShow({ project, deliverable, history, comments, can, maxUploadKb }: Props) {
     const versions = deliverable.versions;
     const latest = versions[versions.length - 1];
     const [selectedId, setSelectedId] = useState(latest?.id);
     const [actualSize, setActualSize] = useState(false);
     const [uploading, setUploading] = useState(false);
+    const [commenting, setCommenting] = useState(false);
+    const [draft, setDraft] = useState<{ x: number; y: number } | null>(null);
+    const [activeId, setActiveId] = useState<number | null>(null);
+    const [showResolved, setShowResolved] = useState(false);
+
+    const { auth } = usePage<SharedData>().props;
+    const getInitials = useInitials();
+    const { others } = useLiveDeliverable(deliverable.id, auth.user.id);
 
     // A new upload arrives as new props: jump to it.
     useEffect(() => setSelectedId(latest?.id), [latest?.id]);
@@ -109,10 +124,36 @@ export default function DeliverableShow({ project, deliverable, history, can, ma
     );
     const version = versions[index];
     const viewingLatest = version?.id === latest?.id;
+    const threads = comments.filter((c) => c.version_id === version?.id);
+    const pins = threads.filter((t) => t.pin && (showResolved || !t.resolved_at));
+    const openCount = threads.filter((t) => !t.resolved_at).length;
+    const resolvedCount = threads.length - openCount;
+
+    // Switching versions closes any half-written pin.
+    useEffect(() => {
+        setDraft(null);
+        setCommenting(false);
+    }, [version?.id]);
+
+    const placePin = (event: MouseEvent<HTMLDivElement>) => {
+        if (!commenting) {
+            setActiveId(null);
+            return;
+        }
+        const rect = event.currentTarget.getBoundingClientRect();
+        const clamp = (n: number) => Math.min(1, Math.max(0, n));
+        setDraft({ x: clamp((event.clientX - rect.left) / rect.width), y: clamp((event.clientY - rect.top) / rect.height) });
+        setCommenting(false);
+    };
 
     useHotkeys({
         arrowleft: () => index > 0 && setSelectedId(versions[index - 1].id),
         arrowright: () => index < versions.length - 1 && setSelectedId(versions[index + 1].id),
+        c: () => version?.is_image && setCommenting((on) => !on),
+        escape: () => {
+            setCommenting(false);
+            setDraft(null);
+        },
     });
 
     return (
@@ -126,7 +167,8 @@ export default function DeliverableShow({ project, deliverable, history, can, ma
             <Head title={`${deliverable.title} v${version?.number ?? 1}`} />
 
             <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="flex min-w-0 flex-col">
+                {/* On large screens the design stays in view while the side panel scrolls. */}
+                <div className="flex min-w-0 flex-col lg:sticky lg:top-2 lg:h-[calc(100svh-5rem)] lg:self-start">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
                         <div className="min-w-0">
                             <h1 className="truncate text-xl font-semibold tracking-tight">{deliverable.title}</h1>
@@ -136,6 +178,31 @@ export default function DeliverableShow({ project, deliverable, history, can, ma
                             </p>
                         </div>
                         <div className="flex items-center gap-2">
+                            {others.length > 0 && (
+                                <div className="mr-1 flex -space-x-1.5" aria-label={`Also viewing: ${others.map((o) => o.name).join(', ')}`}>
+                                    {others.slice(0, 4).map((o) => (
+                                        <Tooltip key={o.id}>
+                                            <TooltipTrigger asChild>
+                                                <span className="bg-primary text-primary-foreground ring-background relative flex size-7 items-center justify-center rounded-full text-[10px] font-semibold ring-2">
+                                                    {getInitials(o.name)}
+                                                    <span className="bg-approved ring-background absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2" />
+                                                </span>
+                                            </TooltipTrigger>
+                                            <TooltipContent>{o.name} is viewing</TooltipContent>
+                                        </Tooltip>
+                                    ))}
+                                </div>
+                            )}
+                            {version?.is_image && (
+                                <Button
+                                    variant={commenting ? 'default' : 'outline'}
+                                    onClick={() => setCommenting((on) => !on)}
+                                    aria-pressed={commenting}
+                                    className={cn(commenting && 'bg-markup text-markup-foreground hover:bg-markup/90')}
+                                >
+                                    <MessageSquarePlus /> Comment <Kbd className={cn('ml-0.5', commenting && 'bg-white/20 text-white')}>C</Kbd>
+                                </Button>
+                            )}
                             <div role="tablist" aria-label="Versions" className="bg-muted flex rounded-md p-0.5">
                                 {versions.map((v) => (
                                     <button
@@ -175,7 +242,7 @@ export default function DeliverableShow({ project, deliverable, history, can, ma
                         )}
                     >
                         {version?.is_image ? (
-                            <div className={cn('relative', !actualSize && 'max-h-full')}>
+                            <div className={cn('relative', !actualSize && 'max-h-full', commenting && 'cursor-crosshair')} onClick={placePin}>
                                 <img
                                     key={version.id}
                                     src={version.url}
@@ -187,6 +254,45 @@ export default function DeliverableShow({ project, deliverable, history, can, ma
                                         actualSize ? 'max-w-none' : 'h-auto max-h-[calc(100dvh-13rem)] w-auto max-w-full',
                                     )}
                                 />
+                                {pins.map((t) => (
+                                    <PinMarker
+                                        key={t.id}
+                                        x={t.pin!.x}
+                                        y={t.pin!.y}
+                                        number={t.pin!.number}
+                                        resolved={!!t.resolved_at}
+                                        active={activeId === t.id}
+                                        aria-label={`Comment ${t.pin!.number} by ${t.author?.name ?? 'former member'}`}
+                                        onMouseEnter={() => setActiveId(t.id)}
+                                        onMouseLeave={() => setActiveId(null)}
+                                        onFocus={() => setActiveId(t.id)}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setActiveId(t.id);
+                                        }}
+                                    />
+                                ))}
+                                {draft && (
+                                    <>
+                                        <PinMarker
+                                            x={draft.x}
+                                            y={draft.y}
+                                            draft
+                                            aria-label="New comment"
+                                            tabIndex={-1}
+                                            onClick={(e) => e.stopPropagation()}
+                                        />
+                                        <PinComposer
+                                            key={`${draft.x}-${draft.y}`}
+                                            projectId={project.id}
+                                            deliverableId={deliverable.id}
+                                            versionId={version.id}
+                                            x={draft.x}
+                                            y={draft.y}
+                                            onDone={() => setDraft(null)}
+                                        />
+                                    </>
+                                )}
                                 {deliverable.status === 'approved' && viewingLatest && (
                                     <div
                                         key={deliverable.decided_at}
@@ -218,11 +324,26 @@ export default function DeliverableShow({ project, deliverable, history, can, ma
                         ) : null}
                     </div>
 
-                    {versions.length > 1 && (
-                        <p className="text-muted-foreground hidden border-t px-6 py-2 text-xs lg:block">
-                            <Kbd>←</Kbd> <Kbd>→</Kbd> to compare versions
-                        </p>
-                    )}
+                    <p className="text-muted-foreground hidden items-center gap-4 border-t px-6 py-2 text-xs lg:flex">
+                        {commenting ? (
+                            <span className="text-foreground">
+                                Click anywhere on the design to pin a comment. <Kbd>Esc</Kbd> to cancel
+                            </span>
+                        ) : (
+                            <>
+                                {version?.is_image && (
+                                    <span>
+                                        <Kbd>C</Kbd> to comment
+                                    </span>
+                                )}
+                                {versions.length > 1 && (
+                                    <span>
+                                        <Kbd>←</Kbd> <Kbd>→</Kbd> to compare versions
+                                    </span>
+                                )}
+                            </>
+                        )}
+                    </p>
                 </div>
 
                 <aside className="space-y-6 border-t p-4 sm:p-6 lg:border-t-0 lg:border-l">
@@ -277,6 +398,33 @@ export default function DeliverableShow({ project, deliverable, history, can, ma
                                 <Upload /> Upload version {(latest?.number ?? 0) + 1}
                             </Button>
                         )}
+                    </section>
+
+                    <section aria-labelledby="comments-title" className="space-y-3 border-t pt-6">
+                        <div className="flex items-center justify-between gap-2">
+                            <h2 id="comments-title" className="text-sm font-medium">
+                                Comments on v{version?.number}{' '}
+                                {openCount > 0 && <span className="text-muted-foreground tabular font-normal">{openCount} open</span>}
+                            </h2>
+                            {resolvedCount > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowResolved((s) => !s)}
+                                    className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
+                                >
+                                    {showResolved ? 'Hide resolved' : `Show ${resolvedCount} resolved`}
+                                </button>
+                            )}
+                        </div>
+                        <CommentThreads
+                            projectId={project.id}
+                            deliverableId={deliverable.id}
+                            threads={threads}
+                            activeId={activeId}
+                            onActivate={setActiveId}
+                            showResolved={showResolved}
+                            canComment={!!version?.is_image}
+                        />
                     </section>
 
                     {version && (

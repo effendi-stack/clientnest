@@ -6,6 +6,7 @@ use App\Actions\DecideDeliverable;
 use App\Actions\UploadDeliverableVersion;
 use App\Enums\DeliverableStatus;
 use App\Models\Activity;
+use App\Models\Comment;
 use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Project;
@@ -63,6 +64,15 @@ class DeliverableController extends Controller
                 ->limit(30)
                 ->get()
                 ->map->toFeedItem(),
+            'comments' => $deliverable->comments()
+                ->whereNull('parent_id')
+                ->with(['author:id,name', 'resolver:id,name', 'replies.author:id,name'])
+                ->orderByRaw('pin_number is null, pin_number')
+                ->oldest()
+                ->get()
+                ->map(fn (Comment $c) => $c->toThread() + [
+                    'can' => ['resolve' => $user->can('resolve', $c), 'delete' => $user->can('delete', $c)],
+                ]),
             'can' => [
                 'upload' => $user->can('upload', $deliverable),
                 'decide' => $user->can('decide', $deliverable),

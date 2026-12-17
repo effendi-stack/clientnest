@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\DeliverableStatus;
+use App\Events\DeliverableChanged;
 use App\Models\Activity;
 use App\Models\Deliverable;
 use App\Models\User;
@@ -36,6 +37,8 @@ class DecideDeliverable
             ->whereKeyNot($decider->id)
             ->get()
             ->filter(fn (User $member) => $member->roleIn($project->workspace_id)?->isStaff());
+
+        DeliverableChanged::dispatch($deliverable->id, 'decision', $decider->id, $decider->name);
 
         Notification::send($team, new DeliverableDecided($deliverable, $decider, $version));
     }

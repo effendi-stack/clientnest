@@ -115,3 +115,29 @@ export interface FeedItem {
     subject_id: number | null;
     created_at: string;
 }
+
+export interface CommentReply {
+    id: number;
+    body: string;
+    author: { id: number; name: string } | null;
+    created_at: string;
+}
+
+export interface CommentThread {
+    id: number;
+    version_id: number;
+    body: string;
+    pin: { x: number; y: number; number: number } | null;
+    author: { id: number; name: string } | null;
+    created_at: string;
+    resolved_at: string | null;
+    resolver: { id: number; name: string } | null;
+    replies: CommentReply[];
+    can: { resolve: boolean; delete: boolean };
+}
+
+export interface Viewer {
+    id: number;
+    name: string;
+    role: WorkspaceRole | null;
+}

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DesignSystemController;
@@ -26,6 +27,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('projects/{project}/deliverables/{deliverable}', [DeliverableController::class, 'show'])->name('projects.deliverables.show');
         Route::post('projects/{project}/deliverables/{deliverable}/versions', [DeliverableController::class, 'storeVersion'])->name('projects.deliverables.versions.store');
         Route::post('projects/{project}/deliverables/{deliverable}/decision', [DeliverableController::class, 'decide'])->name('projects.deliverables.decide');
+        Route::post('projects/{project}/deliverables/{deliverable}/comments', [CommentController::class, 'store'])->name('projects.deliverables.comments.store');
+        Route::patch('projects/{project}/deliverables/{deliverable}/comments/{comment}/resolve', [CommentController::class, 'resolve'])->name('projects.deliverables.comments.resolve');
+        Route::delete('projects/{project}/deliverables/{deliverable}/comments/{comment}', [CommentController::class, 'destroy'])->name('projects.deliverables.comments.destroy');
     });
     Route::get('files/{version}', [DeliverableController::class, 'file'])->name('deliverable-versions.file');
 

@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\DeliverableStatus;
+use App\Events\DeliverableChanged;
 use App\Models\Activity;
 use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
@@ -52,6 +53,8 @@ class UploadDeliverableVersion
             ->whereKeyNot($uploader->id)
             ->get()
             ->filter(fn (User $member) => $member->roleIn($project->workspace_id)?->isStaff() === false);
+
+        DeliverableChanged::dispatch($deliverable->id, 'version', $uploader->id, $uploader->name);
 
         Notification::send($reviewers, new DeliverableReadyForReview($deliverable, $version, $uploader));
 

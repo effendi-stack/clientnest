@@ -38,6 +38,11 @@ class Deliverable extends Model
         return $this->hasOne(DeliverableVersion::class)->latestOfMany('number');
     }
 
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

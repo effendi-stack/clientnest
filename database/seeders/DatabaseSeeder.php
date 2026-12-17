@@ -6,6 +6,7 @@ use App\Actions\DecideDeliverable;
 use App\Actions\UploadDeliverableVersion;
 use App\Enums\DeliverableStatus;
 use App\Enums\WorkspaceRole;
+use App\Events\DeliverableChanged;
 use App\Models\Activity;
 use App\Models\Client;
 use App\Models\Project;
@@ -17,6 +18,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -107,6 +109,7 @@ class DatabaseSeeder extends Seeder
     private function seedDesigns(Workspace $studio, array $projects, User $admin, User $member, User $client): void
     {
         Notification::fake(); // no demo emails while seeding
+        Event::fake([DeliverableChanged::class]); // nobody is watching live during a seed
 
         $palettes = [
             'Kopi Hartal' => ['bg' => '#fbf7f2', 'ink' => '#2b1d14', 'accent' => '#b5651d', 'soft' => '#ead9c6'],
@@ -136,6 +139,24 @@ class DatabaseSeeder extends Seeder
             ], null],
         ];
 
+        // Pinned feedback per "title|round": [x, y, author, comment, resolved?, [reply author, reply]?]
+        // x and y are fractions of the image, placed on real features of the mock design.
+        $pins = [
+            'Homepage|0' => [
+                [0.08, 0.07, $client, 'The logo gets a bit lost up here. Can it be bigger?', true, [$member, 'Bumping it up in the next version.']],
+                [0.71, 0.33, $client, 'Could this show the new single-origin bags instead?', true, null],
+            ],
+            'Homepage|1' => [
+                [0.27, 0.19, $client, 'Much better! Could the headline say "Single origin, roasted in KL"?', false, [$admin, 'Yes, easy change. We will add it once the rest is signed off.']],
+            ],
+            'Website mock-up|0' => [
+                [0.15, 0.45, $client, 'This pink feels loud for wedding clients.', true, null],
+            ],
+            'Cover and traction|0' => [
+                [0.5, 0.74, $client, 'Can we double-check the Q3 number with our finance team before this goes out?', false, null],
+            ],
+        ];
+
         $base = now(); // every story date is measured from the real "now"
         $upload = app(UploadDeliverableVersion::class);
         $decide = app(DecideDeliverable::class);
@@ -156,6 +177,27 @@ class DatabaseSeeder extends Seeder
                 $uploader = $i % 2 === 0 ? $member : $admin;
                 $version = $upload->handle($project, $uploader, $file, $deliverable, ['title' => $title, 'description' => $teamNote, 'note' => $note]);
                 $deliverable = $version->deliverable;
+
+                foreach ($pins["{$title}|{$i}"] ?? [] as $n => [$x, $y, $author, $body, $resolved, $reply]) {
+                    Carbon::setTestNow($base->copy()->subDays($daysAgo)->setTime(13, 5 + $n * 7));
+                    $pin = $deliverable->comments()->create([
+                        'deliverable_version_id' => $version->id, 'user_id' => $author->id, 'body' => $body,
+                        'pin_x' => $x, 'pin_y' => $y, 'pin_number' => $n + 1,
+                    ]);
+                    Activity::record('comment.added', $project, $deliverable, [
+                        'title' => $title, 'version' => $version->number, 'pin' => $n + 1, 'excerpt' => $body,
+                    ], $author);
+                    if ($reply) {
+                        Carbon::setTestNow(now()->addMinutes(40));
+                        $deliverable->comments()->create([
+                            'deliverable_version_id' => $version->id, 'user_id' => $reply[0]->id, 'parent_id' => $pin->id, 'body' => $reply[1],
+                        ]);
+                    }
+                    if ($resolved) {
+                        // Resolved by the team when the next version went up.
+                        $pin->forceFill(['resolved_at' => $base->copy()->subDays($rounds[$i + 1][3] ?? 0)->setTime(10, 20), 'resolved_by' => $member->id])->save();
+                    }
+                }
 
                 if ($decision) {
                     Carbon::setTestNow(now()->addHours(5));

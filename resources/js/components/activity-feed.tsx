@@ -3,7 +3,7 @@ import { timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type FeedItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { Check, FilePlus2, FolderPlus, MessageSquareWarning, RefreshCw, UserPlus, type LucideIcon } from 'lucide-react';
+import { Check, FilePlus2, FolderPlus, MessageSquare, MessageSquareWarning, RefreshCw, UserPlus, type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 const icons: Record<string, { icon: LucideIcon; tone: string }> = {
@@ -14,6 +14,7 @@ const icons: Record<string, { icon: LucideIcon; tone: string }> = {
     'deliverable.approved': { icon: Check, tone: 'text-approved' },
     'deliverable.changes_requested': { icon: MessageSquareWarning, tone: 'text-changes' },
     'member.added': { icon: UserPlus, tone: 'text-muted-foreground' },
+    'comment.added': { icon: MessageSquare, tone: 'text-markup' },
 };
 
 function describe(item: FeedItem, showProject: boolean): ReactNode {
@@ -68,6 +69,13 @@ function describe(item: FeedItem, showProject: boolean): ReactNode {
                     {on}
                 </>
             );
+        case 'comment.added':
+            return (
+                <>
+                    {who} {m.pin ? 'pinned a comment' : 'commented'} on {design}
+                    {on}
+                </>
+            );
         case 'member.added':
             return (
                 <>
@@ -81,7 +89,7 @@ function describe(item: FeedItem, showProject: boolean): ReactNode {
 
 function href(item: FeedItem) {
     if (!item.project_id) return null;
-    if (item.action.startsWith('deliverable.') || item.action === 'version.uploaded') {
+    if (item.action.startsWith('deliverable.') || item.action === 'version.uploaded' || item.action === 'comment.added') {
         return route('projects.deliverables.show', [item.project_id, item.subject_id]);
     }
     return route('projects.show', item.project_id);
@@ -102,6 +110,9 @@ export function ActivityFeed({ items, showProject = false, className }: { items:
                         <p className="text-sm leading-snug">{describe(item, showProject)}</p>
                         {item.action === 'deliverable.changes_requested' && item.meta.note && (
                             <p className="text-muted-foreground border-changes/40 mt-1 line-clamp-2 border-l-2 pl-2 text-sm">{item.meta.note}</p>
+                        )}
+                        {item.action === 'comment.added' && item.meta.excerpt && (
+                            <p className="text-muted-foreground border-markup/40 mt-1 line-clamp-2 border-l-2 pl-2 text-sm">{item.meta.excerpt}</p>
                         )}
                         <time dateTime={item.created_at} className="text-muted-foreground text-xs">
                             {timeAgo(item.created_at)}
