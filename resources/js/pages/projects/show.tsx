@@ -1,4 +1,6 @@
+import { ActivityFeed } from '@/components/activity-feed';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { DeliverableCard } from '@/components/deliverable-card';
 import { EmptyState } from '@/components/empty-state';
 import { PageContainer, PageHeader } from '@/components/page-header';
 import { ProjectFormDialog } from '@/components/project-form-dialog';
@@ -7,13 +9,14 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { UploadDesignDialog } from '@/components/upload-design-dialog';
 import { useInitials } from '@/hooks/use-initials';
 import AppLayout from '@/layouts/app-layout';
 import { dueLabel, formatDate, formatMoney, roleLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type ClientOption, type Project, type SharedData, type WorkspaceRole } from '@/types';
+import { type ClientOption, type DeliverableSummary, type FeedItem, type Project, type SharedData, type WorkspaceRole } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
-import { FileImage, MoreHorizontal, Pencil, Trash2, UserPlus, X } from 'lucide-react';
+import { FileImage, MoreHorizontal, Pencil, Trash2, Upload, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 
 const statuses = ['planning', 'in_progress', 'review', 'done'] as const;
@@ -22,12 +25,16 @@ interface Props {
     project: Project;
     clients: ClientOption[];
     addableMembers: { id: number; name: string; role: WorkspaceRole }[];
+    deliverables: DeliverableSummary[];
+    activity: FeedItem[];
+    maxUploadKb: number;
 }
 
-export default function ProjectShow({ project, clients, addableMembers }: Props) {
+export default function ProjectShow({ project, clients, addableMembers, deliverables, activity, maxUploadKb }: Props) {
     const { auth } = usePage<SharedData>().props;
     const getInitials = useInitials();
     const [editing, setEditing] = useState(false);
+    const [uploading, setUploading] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const due = dueLabel(project.due_date, project.status === 'done');
@@ -98,21 +105,49 @@ export default function ProjectShow({ project, clients, addableMembers }: Props)
                         </section>
 
                         <section aria-labelledby="designs-title" className="space-y-3">
-                            <h2 id="designs-title" className="text-sm font-medium">
-                                Designs
-                            </h2>
-                            <div className="bg-card rounded-lg border border-dashed">
-                                <EmptyState
-                                    icon={FileImage}
-                                    title="No designs uploaded yet"
-                                    description="Soon you’ll upload designs here, and the client can pin comments on them and approve each version."
-                                    action={
-                                        <Button variant="outline" disabled>
-                                            Upload design
-                                        </Button>
-                                    }
-                                />
+                            <div className="flex items-center justify-between">
+                                <h2 id="designs-title" className="text-sm font-medium">
+                                    Designs <span className="text-muted-foreground tabular font-normal">{deliverables.length}</span>
+                                </h2>
+                                {project.can.update && deliverables.length > 0 && (
+                                    <Button variant="outline" size="sm" onClick={() => setUploading(true)}>
+                                        <Upload /> Upload design
+                                    </Button>
+                                )}
                             </div>
+                            {deliverables.length === 0 ? (
+                                <div className="bg-card rounded-lg border border-dashed">
+                                    <EmptyState
+                                        icon={FileImage}
+                                        title="No designs uploaded yet"
+                                        description={
+                                            project.can.update
+                                                ? 'Upload a design and the client can review it, then approve it or ask for changes.'
+                                                : 'When the team uploads a design for you to review, it will appear here.'
+                                        }
+                                        action={
+                                            project.can.update && (
+                                                <Button variant="outline" onClick={() => setUploading(true)}>
+                                                    <Upload /> Upload design
+                                                </Button>
+                                            )
+                                        }
+                                    />
+                                </div>
+                            ) : (
+                                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                                    {deliverables.map((d) => (
+                                        <DeliverableCard key={d.id} projectId={project.id} deliverable={d} />
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+
+                        <section aria-labelledby="activity-title" className="space-y-3">
+                            <h2 id="activity-title" className="text-sm font-medium">
+                                Activity
+                            </h2>
+                            <ActivityFeed items={activity} />
                         </section>
                     </div>
 
@@ -229,6 +264,9 @@ export default function ProjectShow({ project, clients, addableMembers }: Props)
                 </div>
             </PageContainer>
 
+            {project.can.update && (
+                <UploadDesignDialog mode="new" open={uploading} onOpenChange={setUploading} projectId={project.id} maxUploadKb={maxUploadKb} />
+            )}
             {project.can.update && (
                 <ProjectFormDialog key={project.id} open={editing} onOpenChange={setEditing} clients={clients} project={project} />
             )}

@@ -79,3 +79,39 @@ export interface Project {
     members_count?: number;
     can: { update: boolean; delete: boolean };
 }
+
+export type DeliverableStatus = 'pending' | 'approved' | 'changes_requested';
+
+export interface DeliverableVersion {
+    id: number;
+    number: number;
+    original_name: string;
+    mime_type: string;
+    is_image: boolean;
+    size_bytes: number;
+    width: number | null;
+    height: number | null;
+    note: string | null;
+    uploader: { id: number; name: string } | null;
+    created_at: string;
+    url: string;
+}
+
+export interface DeliverableSummary {
+    id: number;
+    title: string;
+    status: DeliverableStatus;
+    versions_count: number;
+    updated_at: string;
+    latest: DeliverableVersion | null;
+}
+
+export interface FeedItem {
+    id: number;
+    action: string;
+    meta: Record<string, string | number | null>;
+    user: { id: number; name: string } | null;
+    project_id: number | null;
+    subject_id: number | null;
+    created_at: string;
+}

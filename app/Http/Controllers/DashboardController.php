@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ProjectStatus;
 use App\Http\Resources\ProjectResource;
+use App\Models\Activity;
 use App\Models\Client;
 use App\Models\Project;
 use Illuminate\Http\Request;
@@ -40,6 +41,7 @@ class DashboardController extends Controller
             'canCreate' => $user->can('create', Project::class),
             'clients' => fn () => $user->can('create', Project::class) ? Client::orderBy('name')->get(['id', 'name']) : [],
             'hasProjects' => $countsByStatus->sum() > 0,
+            'activity' => fn () => Activity::visibleTo($user)->with('user:id,name')->latest()->latest('id')->limit(12)->get()->map->toFeedItem(),
         ]);
     }
 }

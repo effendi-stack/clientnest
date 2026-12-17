@@ -58,13 +58,15 @@ it('shows clients only the projects they were added to, without budgets', functi
 });
 
 it('stops clients from changing projects or seeing the client list', function () {
+    $this->shared->update(['status' => 'planning']);
+
     $this->actingAs($this->clientUser)
         ->post('/projects', ['name' => 'Nope', 'client_id' => $this->client->id, 'status' => 'planning'])
         ->assertForbidden();
     $this->actingAs($this->clientUser)->patch("/projects/{$this->shared->id}/status", ['status' => 'done'])->assertForbidden();
     $this->actingAs($this->clientUser)->get('/clients')->assertForbidden();
 
-    expect($this->shared->fresh()->status->value)->not->toBe('done');
+    expect($this->shared->fresh()->status->value)->toBe('planning');
 });
 
 it('lets only admins delete projects', function () {

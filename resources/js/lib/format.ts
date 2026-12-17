@@ -27,3 +27,22 @@ export function dueLabel(value: string | null, done = false): { text: string; to
 
 export const roleLabel = (role: string | null) =>
     role === 'admin' ? 'Admin' : role === 'member' ? 'Team member' : role === 'client' ? 'Client' : '';
+
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+/** "just now", "5 minutes ago", "yesterday", "3 Dec" */
+export function timeAgo(iso: string, now = Date.now()) {
+    const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
+    const abs = Math.abs(seconds);
+    if (abs < 45) return 'just now';
+    if (abs < 3600) return relative.format(Math.round(seconds / 60), 'minute');
+    if (abs < 86_400) return relative.format(Math.round(seconds / 3600), 'hour');
+    if (abs < 7 * 86_400) return relative.format(Math.round(seconds / 86_400), 'day');
+    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(iso));
+}
+
+export function formatBytes(bytes: number) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}

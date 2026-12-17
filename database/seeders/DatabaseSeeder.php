@@ -2,13 +2,22 @@
 
 namespace Database\Seeders;
 
+use App\Actions\DecideDeliverable;
+use App\Actions\UploadDeliverableVersion;
+use App\Enums\DeliverableStatus;
 use App\Enums\WorkspaceRole;
+use App\Models\Activity;
 use App\Models\Client;
 use App\Models\Project;
 use App\Models\User;
 use App\Models\Workspace;
+use Database\Seeders\Support\MockDesign;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Demo data for local development and the public demo.
@@ -50,8 +59,9 @@ class DatabaseSeeder extends Seeder
                 ['E-commerce revamp', 'Kasut Lab', 'in_progress', 9, 36000, 'Faster product pages, a size guide and a simpler checkout.', false],
             ];
 
+            $byName = [];
             foreach ($projects as [$name, $client, $status, $dueInDays, $budget, $brief, $clientCanSee]) {
-                $project = Project::create([
+                $project = $byName[$name] = Project::create([
                     'workspace_id' => $studio->id,
                     'client_id' => $clients[$client]->id,
                     'created_by' => $admin->id,
@@ -69,6 +79,8 @@ class DatabaseSeeder extends Seeder
                 ]));
             }
 
+            $this->seedDesigns($studio, $byName, $admin, $member, $clientUser);
+
             // A second agency where Nadia freelances as a team member: shows the workspace switcher.
             $partnerOwner = User::factory()->create(['name' => 'Lim Wei Jie', 'email' => 'weijie@riverside.test']);
             $riverside = Workspace::create(['name' => 'Riverside Creative', 'owner_id' => $partnerOwner->id]);
@@ -85,5 +97,75 @@ class DatabaseSeeder extends Seeder
                 $user->forceFill(['current_workspace_id' => $user->is($partnerOwner) ? $riverside->id : $studio->id])->save();
             }
         });
+    }
+
+    /**
+     * Designs with a believable history: uploads, a round of changes, approvals.
+     *
+     * @param  array<string, Project>  $projects
+     */
+    private function seedDesigns(Workspace $studio, array $projects, User $admin, User $member, User $client): void
+    {
+        Notification::fake(); // no demo emails while seeding
+
+        $palettes = [
+            'Kopi Hartal' => ['bg' => '#fbf7f2', 'ink' => '#2b1d14', 'accent' => '#b5651d', 'soft' => '#ead9c6'],
+            'Seri Wangi Florist' => ['bg' => '#fdf8fa', 'ink' => '#3a2230', 'accent' => '#c44d7a', 'soft' => '#f2d7e2'],
+            'Gerak Fitness' => ['bg' => '#f4f7fb', 'ink' => '#0f1d33', 'accent' => '#1e6bd6', 'soft' => '#d6e3f5'],
+            'Kasut Lab' => ['bg' => '#f6f6f3', 'ink' => '#1c1c1a', 'accent' => '#3c8d5a', 'soft' => '#dfe7da'],
+        ];
+
+        // [project, title, client brand, [[version note, decision, decision note, days ago]...], team note]
+        $stories = [
+            ['Homepage redesign', 'Homepage', 'Kopi Hartal', [
+                [null, DeliverableStatus::ChangesRequested, 'Love the colours. The logo feels small next to the headline, could it be bigger? And the main photo should show the new single-origin bags.', 6],
+                ['Made the logo larger and swapped in the single-origin photo.', null, null, 1],
+            ], 'First look at the new homepage. Start with the top section.'],
+            ['Homepage redesign', 'Order page', 'Kopi Hartal', [
+                [null, DeliverableStatus::Approved, null, 4],
+            ], null],
+            ['Brand refresh', 'Website mock-up', 'Seri Wangi Florist', [
+                [null, DeliverableStatus::ChangesRequested, 'Can we try a softer pink? This one is a bit loud for wedding clients.', 9],
+                ['Softer pink across buttons and highlights.', DeliverableStatus::Approved, null, 5],
+            ], null],
+            ['Investor deck', 'Cover and traction', 'Gerak Fitness', [
+                [null, null, null, 2],
+            ], 'Cover slide and the traction page. Numbers are from the October report.'],
+            ['E-commerce revamp', 'Product page', 'Kasut Lab', [
+                [null, null, null, 3],
+            ], null],
+        ];
+
+        $base = now(); // every story date is measured from the real "now"
+        $upload = app(UploadDeliverableVersion::class);
+        $decide = app(DecideDeliverable::class);
+        Auth::login($admin); // uploads run inside Studio Lantern, like a real request
+        $admin->switchWorkspace($studio);
+
+        foreach ($stories as [$projectName, $title, $brand, $rounds, $teamNote]) {
+            $project = $projects[$projectName];
+            $deliverable = null;
+
+            foreach ($rounds as $i => [$note, $decision, $decisionNote, $daysAgo]) {
+                Carbon::setTestNow($base->copy()->subDays($daysAgo)->setTime(10, 15));
+
+                $tmp = tempnam(sys_get_temp_dir(), 'design');
+                file_put_contents($tmp, MockDesign::png($palettes[$brand], $i + 1));
+                $file = new UploadedFile($tmp, str($title)->slug().'-v'.($i + 1).'.png', 'image/png', null, true);
+
+                $uploader = $i % 2 === 0 ? $member : $admin;
+                $version = $upload->handle($project, $uploader, $file, $deliverable, ['title' => $title, 'description' => $teamNote, 'note' => $note]);
+                $deliverable = $version->deliverable;
+
+                if ($decision) {
+                    Carbon::setTestNow(now()->addHours(5));
+                    $decide->handle($deliverable->fresh(), $client, $decision, $decisionNote);
+                }
+            }
+        }
+
+        Carbon::setTestNow();
+        Auth::logout();
+        Activity::query()->withoutGlobalScopes()->whereNull('user_id')->delete();
     }
 }

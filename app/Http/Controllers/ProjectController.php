@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\ProjectStatus;
 use App\Enums\WorkspaceRole;
+use App\Http\Controllers\DeliverableController as Deliverables;
 use App\Http\Requests\Projects\ProjectRequest;
 use App\Http\Resources\ProjectResource;
+use App\Models\Activity;
 use App\Models\Client;
+use App\Models\Deliverable;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -41,6 +44,7 @@ class ProjectController extends Controller
 
         $project = Project::create([...$request->projectAttributes(), 'created_by' => $request->user()->id]);
         $project->members()->attach($request->user());
+        Activity::record('project.created', $project);
 
         return to_route('projects.show', $project)->with('success', 'Project created.');
     }
@@ -52,8 +56,25 @@ class ProjectController extends Controller
         $project->load(['client', 'members' => fn ($q) => $q->orderBy('name')]);
         $user = $request->user();
 
+        $deliverables = $project->deliverables()
+            ->with(['latestVersion.uploader:id,name'])
+            ->withCount('versions')
+            ->latest('updated_at')
+            ->get()
+            ->map(fn (Deliverable $d) => [
+                'id' => $d->id,
+                'title' => $d->title,
+                'status' => $d->status->value,
+                'versions_count' => $d->versions_count,
+                'updated_at' => $d->updated_at?->toIso8601String(),
+                'latest' => $d->latestVersion ? Deliverables::versionData($d->latestVersion) : null,
+            ]);
+
         return Inertia::render('projects/show', [
             'project' => (new ProjectResource($project))->resolve(),
+            'deliverables' => $deliverables,
+            'activity' => $project->activities()->with('user:id,name')->latest()->latest('id')->limit(15)->get()->map->toFeedItem(),
+            'maxUploadKb' => config('clientnest.max_upload_kb'),
             'clients' => $user->can('update', $project) ? $this->clientOptions($request) : [],
             'addableMembers' => $user->can('update', $project)
                 ? $user->currentWorkspace->members()
@@ -79,7 +100,12 @@ class ProjectController extends Controller
         $this->authorize('update', $project);
 
         $validated = $request->validate(['status' => ['required', Rule::enum(ProjectStatus::class)]]);
+        $from = $project->status->value;
         $project->update($validated);
+
+        if ($from !== $validated['status']) {
+            Activity::record('project.status_changed', $project, $project, ['from' => $from, 'to' => $validated['status']]);
+        }
 
         return back()->with('success', 'Status updated.');
     }
@@ -108,6 +134,7 @@ class ProjectController extends Controller
 
         $project->members()->syncWithoutDetaching([$validated['user_id']]);
         $member = User::find($validated['user_id']);
+        Activity::record('member.added', $project, $member, ['name' => $member->name]);
 
         return back()->with('success', "{$member->name} added to the project.");
     }
