@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seri Wangi Florist</title>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+:root { --pink: #e3256b; --pink-wash: #fde4ee; --ink: #3a2230; --paper: #fffafb; --leaf: #4f6b4a; }
+.v2 { --pink: #c47a8c; --pink-wash: #f6e8ec; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1440px; background: var(--paper); color: var(--ink); font: 400 17px/1.6 'Karla', sans-serif; }
+.serif { font-family: 'Gloock', serif; font-weight: 400; }
+nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 26px 72px; }
+.left, .right { display: flex; gap: 32px; font-weight: 500; font-size: 15px; }
+.right { justify-content: end; }
+.brand { text-align: center; }
+.brand b { font: 400 34px/1 'Gloock', serif; display: block; }
+.brand small { letter-spacing: .3em; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--pink); }
+.hero { position: relative; margin: 0 72px; height: 640px; border-radius: 4px; overflow: hidden; }
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.hero .copy { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; background: linear-gradient(90deg, rgba(255,250,251,.96) 70%, rgba(255,250,251,0)); padding: 96px 64px; }
+.hero h1 { font: 400 76px/1.02 'Gloock', serif; }
+.hero p { margin-top: 22px; font-size: 19px; max-width: 24em; color: #5d4652; }
+.btn { display: inline-block; margin-top: 34px; background: var(--pink); color: white; padding: 17px 30px; border-radius: 999px; font-weight: 700; letter-spacing: .02em; }
+.btn.line { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); margin-left: 10px; }
+.section { padding: 96px 72px 40px; }
+.head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 34px; }
+.head h2 { font: 400 52px/1 'Gloock', serif; }
+.head a { color: var(--pink); font-weight: 700; border-bottom: 2px solid currentColor; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+.grid img { width: 100%; height: 380px; object-fit: cover; border-radius: 4px; display: block; }
+.grid h3 { font: 400 24px/1.2 'Gloock', serif; margin-top: 16px; }
+.grid p { color: #8a6f7c; font-size: 15px; }
+.grid .price { margin-top: 6px; font-weight: 700; }
+.pill { display: inline-block; background: var(--pink); color: white; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: 3px; }
+.raya { margin: 72px 72px 0; background: var(--pink-wash); border-radius: 4px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.raya div { padding: 64px; }
+.raya h2 { font: 400 48px/1.05 'Gloock', serif; }
+.raya p { margin-top: 16px; color: #5d4652; }
+.raya img { width: 100%; height: 420px; object-fit: cover; }
+.raya ul { margin-top: 22px; list-style: none; display: grid; gap: 8px; font-weight: 500; }
+.raya li::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); margin-right: 12px; }
+.quote { text-align: center; padding: 96px 200px; }
+.quote p { font: 400 36px/1.3 'Gloock', serif; }
+.quote small { display: block; margin-top: 18px; color: #8a6f7c; font-size: 15px; }
+footer { border-top: 1px solid #ecd9e0; padding: 40px 72px; display: flex; justify-content: space-between; font-size: 14px; color: #8a6f7c; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="left"><a>Bouquets</a><a>Weddings</a><a>Hari Raya</a><a>Subscriptions</a></div>
+  <div class="brand"><b>Seri Wangi</b><small>Florist, Petaling Jaya</small></div>
+  <div class="right"><a>Same-day delivery</a><a>Account</a><a>Basket (0)</a></div>
+</nav>
+<header class="hero">
+  <img src="../photos/bouquet-peach.jpg" alt="">
+  <div class="copy">
+    <h1>Flowers for the days you’ll remember.</h1>
+    <p>Hand-tied in Petaling Jaya every morning, delivered across the Klang Valley the same day.</p>
+    <a class="btn" data-pin="cta">Shop wedding flowers</a><a class="btn line">Build a bouquet</a>
+  </div>
+</header>
+<section class="section">
+  <div class="head"><h2>This week’s bouquets</h2><a>See all 24</a></div>
+  <div class="grid">
+    <article><img src="../photos/roses-pink.jpg" alt=""><h3>Petal Soft <span class="pill">Bestseller</span></h3><p>Garden roses, sweet pea</p><div class="price">RM 189</div></article>
+    <article><img src="../photos/flowers-white.jpg" alt=""><h3>Morning Linen</h3><p>Carnation, chamomile, stock</p><div class="price">RM 145</div></article>
+    <article><img src="../photos/bouquet-wrapped.jpg" alt=""><h3>Kraft &amp; Cloud</h3><p>White rose, hydrangea</p><div class="price">RM 168</div></article>
+    <article><img src="../photos/bouquet-roses.jpg" alt=""><h3>Wild Kampung</h3><p>Seasonal, florist’s choice</p><div class="price">RM 210</div></article>
+  </div>
+</section>
+<section class="raya">
+  <div>
+    <h2>Pre-order your Hari Raya arrangements</h2>
+    <p>Order by 20 March and we deliver on the eve of Raya, ready for the open house.</p>
+    <ul><li>Table centrepieces from RM 120</li><li>Pelita-inspired lantern arrangements</li><li>Corporate gifting with your card printed in-store</li></ul>
+    <a class="btn">Pre-order now</a>
+  </div>
+  <img src="../photos/bouquet-wrapped.jpg" alt="">
+</section>
+<section class="quote"><p>“The wedding flowers were exactly what my mother had in her own wedding photos, just softer.”</p><small>Nurul and Hakim, Shah Alam</small></section>
+<footer><span>Seri Wangi Florist, 12 Jalan SS 2/24, Petaling Jaya</span><span>Open daily 8 am to 7 pm</span></footer>
+<script>document.documentElement.className = new URLSearchParams(location.search).get('v') === '2' ? 'v2' : 'v1';</script>
+</body>
+</html>

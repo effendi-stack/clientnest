@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order online, Kopi Hartal</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+:root { --green: #1e5b4f; --kopi: #4a2c1d; --kaya: #f2b632; --tile: #f7f5f0; --ink: #1d1a17; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1440px; background: var(--tile); color: var(--ink); font: 400 16px/1.5 'Instrument Sans', sans-serif; }
+nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 72px; border-bottom: 2px solid var(--ink); }
+.logo { display: inline-flex; align-items: center; gap: 12px; color: var(--green); }
+.logo svg { height: 46px; } .logo span { font: 900 40px/1 'Big Shoulders Display'; text-transform: uppercase; }
+.links { display: flex; gap: 36px; font-weight: 500; }
+.cart { background: var(--green); color: white; border-radius: 999px; padding: 9px 20px; font-weight: 600; }
+.wrap { display: grid; grid-template-columns: 1fr 380px; gap: 40px; padding: 48px 72px 80px; }
+h1 { font: 900 84px/.9 'Big Shoulders Display'; text-transform: uppercase; color: var(--green); }
+.sub { color: #5d574f; margin-top: 12px; font-size: 18px; }
+.steps { display: flex; gap: 10px; margin: 28px 0 32px; }
+.steps span { border: 2px solid var(--ink); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 14px; }
+.steps .on { background: var(--ink); color: var(--tile); }
+.filters { display: flex; gap: 8px; margin-bottom: 24px; }
+.filters span { padding: 8px 14px; border-radius: 6px; background: white; border: 1.5px solid #d8d2c6; font-size: 14px; font-weight: 500; }
+.filters .on { border-color: var(--green); color: var(--green); background: #e5efec; }
+.menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.item { display: grid; grid-template-columns: 160px 1fr; background: white; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.item img { width: 160px; height: 100%; min-height: 170px; object-fit: cover; border-right: 2px solid var(--ink); }
+.item > div { padding: 18px 20px; display: flex; flex-direction: column; }
+.item h3 { font: 800 28px/1 'Big Shoulders Display'; text-transform: uppercase; }
+.item p { color: #6a645b; font-size: 14px; margin-top: 6px; flex: 1; }
+.item .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-weight: 600; }
+.qty { display: inline-flex; align-items: center; gap: 12px; border: 2px solid var(--ink); border-radius: 6px; padding: 4px 10px; }
+.add { background: var(--kaya); padding: 8px 14px; border-radius: 6px; font-size: 14px; }
+aside { position: sticky; top: 24px; align-self: start; background: white; border: 2px solid var(--ink); border-radius: 12px; padding: 24px; }
+aside h2 { font: 800 34px/1 'Big Shoulders Display'; text-transform: uppercase; }
+.line { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px dashed #cfc8bb; font-size: 15px; }
+.line small { display: block; color: #7a7368; }
+.toggle { display: grid; grid-template-columns: 1fr 1fr; background: var(--tile); border-radius: 8px; padding: 4px; margin: 18px 0; font-weight: 600; font-size: 14px; text-align: center; }
+.toggle span { padding: 9px; border-radius: 6px; } .toggle .on { background: white; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.total { display: flex; justify-content: space-between; font: 800 32px/1 'Big Shoulders Display'; margin: 18px 0; }
+.pay { display: block; text-align: center; background: var(--green); color: white; padding: 16px; border-radius: 8px; font-weight: 600; font-size: 17px; }
+.note { margin-top: 12px; font-size: 13px; color: #7a7368; text-align: center; }
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo"><svg viewBox="0 0 40 40"><path d="M6 14h24v10a12 12 0 0 1-24 0z" fill="currentColor"/><path d="M30 16h3a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M12 4c-2 3 2 4 0 7M18 4c-2 3 2 4 0 7M24 4c-2 3 2 4 0 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Kopi Hartal</span></a>
+  <div class="links"><a>Shop beans</a><a>Our cafés</a><a>Wholesale</a><a>Journal</a></div>
+  <a class="cart">Cart (3)</a>
+</nav>
+<main class="wrap">
+  <section>
+    <h1>Order for pickup or delivery</h1>
+    <p class="sub">Order by 2 pm for same-day delivery in the Klang Valley.</p>
+    <div class="steps"><span class="on">1. Choose</span><span>2. Delivery</span><span>3. Pay</span></div>
+    <div class="filters"><span class="on">All</span><span>Single origin</span><span>Blends</span><span>Drinks</span><span>Gear</span></div>
+    <div class="menu">
+      <article class="item"><img src="../photos/coffee-bag.jpg" alt=""><div><h3>Sabah Ranau</h3><p>Brown sugar, cacao nib, ripe plum. 250 g whole beans.</p><div class="foot">RM 58 <span class="qty">−&nbsp; 1 &nbsp;+</span></div></div></article>
+      <article class="item"><img src="../photos/coffee-beans.jpg" alt=""><div><h3>House blend</h3><p>Dark and sweet, made for kopi-o and condensed milk. 500 g.</p><div class="foot">RM 42 <span class="qty">−&nbsp; 2 &nbsp;+</span></div></div></article>
+      <article class="item"><img src="../photos/latte.jpg" alt=""><div><h3>Kopi latte</h3><p>Double shot, fresh milk, a little gula melaka. Hot or iced.</p><div class="foot">RM 13 <span class="add">Add</span></div></div></article>
+      <article class="item"><img src="../photos/cafe-interior.jpg" alt=""><div><h3>Cupping class</h3><p>Saturday mornings at the Bangsar roastery. 8 seats.</p><div class="foot">RM 90 <span class="add">Book</span></div></div></article>
+      <article class="item"><img src="../photos/coffee-beans.jpg" alt=""><div><h3>Java Frinsa</h3><p>Jasmine, lime zest, black tea. Light roast for filter.</p><div class="foot">RM 64 <span class="add">Add</span></div></div></article>
+      <article class="item"><img src="../photos/coffee-bag.jpg" alt=""><div><h3>Aceh Gayo</h3><p>Dark chocolate, cedar, molasses. Medium-dark.</p><div class="foot">RM 56 <span class="add">Add</span></div></div></article>
+    </div>
+  </section>
+  <aside>
+    <h2>Your order</h2>
+    <div class="toggle"><span class="on">Delivery</span><span>Pickup</span></div>
+    <div class="line"><span>Sabah Ranau × 1<small>Whole beans</small></span><span>RM 58.00</span></div>
+    <div class="line"><span>House blend × 2<small>Ground for kopi sock</small></span><span>RM 84.00</span></div>
+    <div class="line"><span>Delivery<small>Bangsar, today 4–6 pm</small></span><span>Free</span></div>
+    <div class="total"><span>Total</span><span>RM 142.00</span></div>
+    <a class="pay">Continue to delivery</a>
+    <p class="note">FPX, cards and Touch ’n Go eWallet accepted</p>
+  </aside>
+</main>
+</body>
+</html>

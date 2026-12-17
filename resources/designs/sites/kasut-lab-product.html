@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab Runner 02, Kasut Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+:root { --ink: #121212; --paper: #f5f4f0; --orange: #e4572e; --line: #dcd9d1; --muted: #6f6b63; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1440px; background: var(--paper); color: var(--ink); font: 400 16px/1.55 'Manrope', sans-serif; }
+.promo { background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 600; text-align: center; padding: 10px; letter-spacing: .04em; }
+nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 64px; border-bottom: 1px solid var(--line); }
+.logo { font: 800 26px/1 'Syne'; letter-spacing: -.02em; }
+.logo i { font-style: normal; color: var(--orange); }
+.links { display: flex; gap: 30px; font-weight: 600; font-size: 15px; }
+.icons { display: flex; gap: 22px; font-weight: 600; font-size: 15px; }
+.crumbs { padding: 22px 64px 0; font-size: 13px; color: var(--muted); }
+.product { display: grid; grid-template-columns: 1.25fr 1fr; gap: 64px; padding: 24px 64px 72px; }
+.gallery { display: grid; grid-template-columns: 96px 1fr; gap: 16px; }
+.thumbs { display: grid; gap: 12px; align-content: start; }
+.thumbs img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; }
+.thumbs img.on { border-color: var(--ink); }
+.main { position: relative; border-radius: 14px; overflow: hidden; height: 720px; }
+.main img { width: 100%; height: 100%; object-fit: cover; }
+.badge { position: absolute; left: 20px; top: 20px; background: var(--paper); font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 999px; }
+.info h1 { font: 800 46px/1 'Syne'; letter-spacing: -.02em; }
+.info .sub { color: var(--muted); margin-top: 10px; }
+.price { display: flex; align-items: baseline; gap: 14px; margin-top: 22px; }
+.price b { font: 700 32px/1 'Syne'; }
+.price s { color: var(--muted); }
+.price span { color: var(--orange); font-weight: 700; font-size: 14px; }
+.stars { margin-top: 12px; font-size: 14px; font-weight: 600; }
+.stars em { font-style: normal; color: var(--orange); letter-spacing: 2px; }
+.label { display: flex; justify-content: space-between; margin-top: 30px; font-weight: 700; font-size: 14px; }
+.label a { color: var(--muted); text-decoration: underline; font-weight: 600; }
+.swatches { display: flex; gap: 10px; margin-top: 12px; }
+.swatches span { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--paper); box-shadow: 0 0 0 1.5px var(--line); }
+.swatches .on { box-shadow: 0 0 0 2px var(--ink); }
+.sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.sizes span { border: 1.5px solid var(--line); border-radius: 8px; padding: 13px 0; text-align: center; font-weight: 600; background: white; }
+.sizes .on { border-color: var(--ink); background: var(--ink); color: white; }
+.sizes .out { color: #b5b1a8; background: transparent; text-decoration: line-through; }
+.fit { margin-top: 14px; font-size: 14px; background: #fbe6de; color: #7a2c13; padding: 12px 14px; border-radius: 8px; }
+.buy { display: block; text-align: center; margin-top: 26px; background: var(--ink); color: white; padding: 18px; border-radius: 10px; font-weight: 700; font-size: 17px; }
+.perks { margin-top: 22px; display: grid; gap: 10px; font-size: 14px; color: #3d3a35; }
+.perks div { padding-left: 26px; position: relative; }
+.perks div::before { content: ''; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 3px; background: var(--orange); }
+.details { border-top: 1px solid var(--line); margin-top: 28px; }
+.details div { display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--line); font-weight: 700; }
+.more { padding: 24px 64px 80px; }
+.more h2 { font: 800 34px/1 'Syne'; margin-bottom: 24px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.cards img { width: 100%; height: 320px; object-fit: cover; border-radius: 12px; }
+.cards b { display: block; margin-top: 12px; font: 700 19px/1.2 'Syne'; }
+.cards span { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="promo">Free returns within 30 days. Try them on at home.</div>
+<nav><span class="logo">kasut<i>.</i>lab</span><div class="links"><a>New in</a><a>Running</a><a>Everyday</a><a>Made in KL</a></div><div class="icons"><a>Search</a><a>Account</a><a>Bag (1)</a></div></nav>
+<div class="crumbs">Shop / Everyday / Lab Runner 02</div>
+<main class="product">
+  <div class="gallery">
+    <div class="thumbs"><img class="on" src="../photos/sneakers-tan.jpg" alt=""><img src="../photos/sneakers-colour.jpg" alt=""><img src="../photos/sneakers-white.jpg" alt=""><img src="../photos/sneakers-black.jpg" alt=""></div>
+    <div class="main"><span class="badge">New colour: Teh Tarik</span><img src="../photos/sneakers-tan.jpg" alt=""></div>
+  </div>
+  <div class="info">
+    <h1>Lab Runner 02</h1>
+    <p class="sub">Suede and knit everyday trainer, hand-finished in Kuala Lumpur.</p>
+    <div class="price"><b>RM 389</b><s>RM 449</s><span>Save RM 60</span></div>
+    <div class="stars"><em>★★★★★</em> 4.8 from 312 reviews</div>
+    <div class="label"><span>Colour: Teh Tarik</span></div>
+    <div class="swatches"><span class="on" style="background:#c9a27c"></span><span style="background:#f1efe9"></span><span style="background:#1c1c1c"></span><span style="background:linear-gradient(135deg,#e4572e,#3aa89a)"></span></div>
+    <div class="label"><span>Size (EU)</span><a data-pin="size-guide">Size guide</a></div>
+    <div class="sizes"><span>38</span><span>39</span><span class="on">40</span><span>41</span><span>42</span><span class="out">43</span><span>44</span><span>45</span></div>
+    <p class="fit">Runs slightly small. Most people go half a size up.</p>
+    <a class="buy">Add to bag, RM 389</a>
+    <div class="perks"><div>Order by 3 pm for next-day delivery in the Klang Valley</div><div>Free returns within 30 days</div><div>Resoling service at our Bangsar workshop</div></div>
+    <div class="details"><div>Materials and care <span>+</span></div><div>Delivery and returns <span>+</span></div></div>
+  </div>
+</main>
+<section class="more"><h2>Complete the rotation</h2><div class="cards">
+  <div><img src="../photos/sneakers-colour.jpg" alt=""><b>Lab Runner 01, Pasar Malam</b><span>RM 359</span></div>
+  <div><img src="../photos/sneakers-white.jpg" alt="" style="object-position: center 85%"><b>Court Low, Kapur</b><span>RM 329</span></div>
+  <div><img src="../photos/sneakers-black.jpg" alt=""><b>Lab Runner 02, Malam</b><span>RM 389</span></div>
+</div></section>
+</body>
+</html>

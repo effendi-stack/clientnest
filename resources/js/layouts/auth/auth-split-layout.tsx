@@ -1,7 +1,14 @@
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 import { ProofSheet } from '@/components/proof-sheet';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
+import { CircleCheck, MessageSquare, ReceiptText } from 'lucide-react';
+
+const highlights = [
+    { icon: MessageSquare, text: 'Feedback pinned to the exact spot on each version' },
+    { icon: CircleCheck, text: 'Approvals in one click, with a full history' },
+    { icon: ReceiptText, text: 'Invoices clients can pay online by card' },
+];
 
 interface AuthLayoutProps {
     children: React.ReactNode;
@@ -14,10 +21,9 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
 
     return (
         <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            <div className="flex flex-col px-6 py-8 sm:px-12">
-                <Link href={route('home')} className="flex items-center gap-2 self-start text-[15px] font-semibold tracking-tight">
-                    <AppLogoIcon className="text-foreground size-7 fill-current" />
-                    {name}
+            <div className="bg-card flex flex-col px-6 py-8 sm:px-12">
+                <Link href={route('home')} className="self-start" aria-label={`${name} home`}>
+                    <AppLogo />
                 </Link>
 
                 <div className="mx-auto flex w-full max-w-[360px] flex-1 flex-col justify-center py-12">
@@ -31,21 +37,39 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                 <p className="text-muted-foreground text-xs">Feedback, approvals and invoices for agency projects, all in one place.</p>
             </div>
 
-            <div className="bg-muted relative hidden items-center justify-center overflow-hidden border-l p-12 lg:flex">
+            <div className="bg-ink text-ink-foreground relative hidden items-center justify-center overflow-hidden p-12 lg:flex">
                 <div
-                    className="absolute inset-0 opacity-[0.5] dark:opacity-[0.25]"
+                    aria-hidden="true"
+                    className="absolute inset-0"
                     style={{
-                        backgroundImage: 'radial-gradient(var(--border) 1px, transparent 1px)',
-                        backgroundSize: '20px 20px',
+                        backgroundImage:
+                            'radial-gradient(60% 50% at 75% 15%, rgb(67 82 212 / 0.55), transparent 70%), radial-gradient(40% 40% at 10% 95%, rgb(67 82 212 / 0.25), transparent 70%)',
                     }}
                 />
-                <div className="relative flex w-full max-w-[460px] flex-col items-center gap-14">
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0 opacity-60"
+                    style={{
+                        backgroundImage: 'radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px)',
+                        backgroundSize: '22px 22px',
+                    }}
+                />
+                <div className="relative flex w-full max-w-[560px] flex-col items-center gap-14">
                     <ProofSheet />
-                    <div className="w-full max-w-[400px] space-y-1.5">
-                        <p className="text-lg font-semibold tracking-tight">Clients point at the work, not at long email threads.</p>
-                        <p className="text-muted-foreground text-sm">
-                            They pin a comment where they want a change, then approve each version in one click.
+                    <div className="w-full max-w-[440px]">
+                        <p className="text-2xl leading-tight font-semibold tracking-tight text-balance">
+                            Clients point at the work, not at long email threads.
                         </p>
+                        <ul className="mt-5 space-y-2.5 text-sm text-white/75">
+                            {highlights.map(({ icon: Icon, text }) => (
+                                <li key={text} className="flex items-center gap-3">
+                                    <span className="flex size-7 items-center justify-center rounded-md bg-white/10">
+                                        <Icon className="size-4 text-white" aria-hidden="true" />
+                                    </span>
+                                    {text}
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </div>
             </div>

@@ -48,6 +48,9 @@
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
 
+    --color-brand-soft: var(--brand-soft);
+    --color-ink: var(--ink);
+    --color-ink-foreground: var(--ink-foreground);
     --color-markup: var(--markup);
     --color-markup-foreground: var(--markup-foreground);
     --color-approved: var(--approved);
@@ -87,14 +90,18 @@
 
 :root {
     /* ClientNest — "the review room": ink on paper, red reserved for feedback marks */
-    --background: #f5f6f8;
+    --background: #f3f4f8;
     --foreground: #1a1d33;
     --card: #ffffff;
     --card-foreground: #1a1d33;
     --popover: #ffffff;
     --popover-foreground: #1a1d33;
-    --primary: #1a1d33;
-    --primary-foreground: #f5f6f8;
+    /* Proof indigo: the one brand colour, for primary actions, focus and highlights. */
+    --primary: #4352d4;
+    --primary-foreground: #ffffff;
+    --brand-soft: #e8eafc;
+    --ink: #171a2e;
+    --ink-foreground: #f5f6f8;
     --secondary: #eceef2;
     --secondary-foreground: #1a1d33;
     --muted: #eceef2;
@@ -105,28 +112,29 @@
     --destructive-foreground: #ffffff;
     --border: #dfe2e8;
     --input: #d3d7df;
-    --ring: #1a1d33;
+    --ring: #4352d4;
 
     --markup: #e0393e;
     --markup-foreground: #ffffff;
     --approved: #1e8c5a;
     --changes: #b9740f;
 
-    --chart-1: #1a1d33;
-    --chart-2: #1e8c5a;
+    /* Data series (validated for colour-blind separation and 3:1 contrast on the card). */
+    --chart-1: #4a5bd4;
+    --chart-2: #00a88a;
     --chart-3: #b9740f;
     --chart-4: #6b7190;
     --chart-5: #e0393e;
     --radius: 0.5rem;
 
-    --sidebar-background: #eef0f3;
-    --sidebar-foreground: #3d4158;
-    --sidebar-primary: #1a1d33;
-    --sidebar-primary-foreground: #f5f6f8;
-    --sidebar-accent: #e1e4ea;
-    --sidebar-accent-foreground: #1a1d33;
-    --sidebar-border: #dfe2e8;
-    --sidebar-ring: #1a1d33;
+    --sidebar-background: #171a2e;
+    --sidebar-foreground: #b4b9cf;
+    --sidebar-primary: #f5f6f8;
+    --sidebar-primary-foreground: #171a2e;
+    --sidebar-accent: #2a3060;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #262b47;
+    --sidebar-ring: #8f9bf7;
 }
 
 .dark {
@@ -136,8 +144,11 @@
     --card-foreground: #eceef4;
     --popover: #1c1f35;
     --popover-foreground: #eceef4;
-    --primary: #eceef4;
-    --primary-foreground: #15172a;
+    --primary: #8f9bf7;
+    --primary-foreground: #11132a;
+    --brand-soft: #262b57;
+    --ink: #0f1122;
+    --ink-foreground: #eceef4;
     --secondary: #252945;
     --secondary-foreground: #eceef4;
     --muted: #252945;
@@ -148,15 +159,15 @@
     --destructive-foreground: #15172a;
     --border: #2c3050;
     --input: #343958;
-    --ring: #c9cde0;
+    --ring: #8f9bf7;
 
     --markup: #ff5a5f;
     --markup-foreground: #15172a;
     --approved: #3fbf85;
     --changes: #e0a03a;
 
-    --chart-1: #c9cde0;
-    --chart-2: #3fbf85;
+    --chart-1: #7c8af0;
+    --chart-2: #00a888;
     --chart-3: #e0a03a;
     --chart-4: #7d84a8;
     --chart-5: #ff5a5f;
@@ -165,8 +176,8 @@
     --sidebar-foreground: #c3c7da;
     --sidebar-primary: #eceef4;
     --sidebar-primary-foreground: #15172a;
-    --sidebar-accent: #23263f;
-    --sidebar-accent-foreground: #eceef4;
+    --sidebar-accent: #262b57;
+    --sidebar-accent-foreground: #ffffff;
     --sidebar-border: #23263f;
     --sidebar-ring: #c9cde0;
 }
@@ -231,9 +242,20 @@
     animation: pin-drop 320ms var(--ease-out-quart) both;
 }
 
+@keyframes grow-x {
+    from {
+        scale: 0 1;
+    }
+}
+
+.animate-grow-x {
+    animation: grow-x 700ms var(--ease-out-quart) 150ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .animate-stamp,
-    .animate-pin {
+    .animate-pin,
+    .animate-grow-x {
         animation: none;
     }
 }

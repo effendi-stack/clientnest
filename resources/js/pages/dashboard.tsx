@@ -1,6 +1,8 @@
 import { ActivityFeed } from '@/components/activity-feed';
+import { Pipeline, type PipelineStage } from '@/components/dashboard/pipeline';
+import { RevenueChart, type RevenueMonth } from '@/components/dashboard/revenue-chart';
 import { EmptyState } from '@/components/empty-state';
-import { PageContainer, PageHeader } from '@/components/page-header';
+import { PageContainer } from '@/components/page-header';
 import { ProjectFormDialog } from '@/components/project-form-dialog';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,39 @@ interface Props {
     hasProjects: boolean;
     clients: ClientOption[];
     activity: FeedItem[];
+    pipeline: PipelineStage[];
+    revenue: RevenueMonth[] | null;
+    replyTime: { hours: number | null; decisions: number };
+}
+
+function ReplyTime({ hours, decisions, staff }: Props['replyTime'] & { staff: boolean }) {
+    const value =
+        hours === null
+            ? null
+            : hours < 24
+              ? { n: hours, unit: hours === 1 ? 'hour' : 'hours' }
+              : { n: Math.round((hours / 24) * 10) / 10, unit: 'days' };
+    return (
+        <section aria-labelledby="reply-title" className="bg-card rounded-lg border p-5">
+            <h2 id="reply-title" className="text-muted-foreground text-sm">
+                {staff ? 'Average client reply' : 'Your average reply'}
+            </h2>
+            {value ? (
+                <>
+                    <p className="mt-1 flex items-baseline gap-1.5">
+                        <span className="tabular text-2xl font-semibold tracking-tight">{value.n}</span>
+                        <span className="text-muted-foreground">{value.unit}</span>
+                    </p>
+                    <p className="text-muted-foreground mt-2 text-xs">
+                        From a new version to approval or change requests, across {decisions} decision{decisions === 1 ? '' : 's'} in the last 90
+                        days.
+                    </p>
+                </>
+            ) : (
+                <p className="text-muted-foreground mt-2 text-sm">No decisions on designs in the last 90 days.</p>
+            )}
+        </section>
+    );
 }
 
 function greeting(date = new Date()) {
@@ -38,7 +73,7 @@ function summary({ active, review, overdue }: Props['stats'], canCreate: boolean
     return parts.length === 1 ? `${parts[0]}.` : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
 
-export default function Dashboard({ stats, upcoming, canCreate, hasProjects, clients, activity }: Props) {
+export default function Dashboard({ stats, upcoming, canCreate, hasProjects, clients, activity, pipeline, revenue, replyTime }: Props) {
     const { auth, workspace } = usePage<SharedData>().props;
     const [creating, setCreating] = useState(false);
     const firstName = auth.user.name.split(' ')[0];
@@ -54,18 +89,39 @@ export default function Dashboard({ stats, upcoming, canCreate, hasProjects, cli
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
             <PageContainer>
-                <PageHeader
-                    title={`${greeting()}, ${firstName}`}
-                    description={hasProjects ? summary(stats, canCreate) : `Welcome to ${workspace?.name}.`}
-                    actions={
-                        canCreate &&
-                        hasProjects && (
-                            <Button onClick={() => setCreating(true)}>
+                <section className="bg-ink text-ink-foreground relative overflow-hidden rounded-xl px-6 py-7 sm:px-8 dark:ring-1 dark:ring-white/10">
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-0"
+                        style={{ backgroundImage: 'radial-gradient(55% 120% at 100% 0%, rgb(67 82 212 / 0.5), transparent 70%)' }}
+                    />
+                    <div className="relative flex flex-wrap items-start justify-between gap-4">
+                        <div className="space-y-1.5">
+                            <h1 className="text-[28px] leading-tight font-semibold tracking-tight">{`${greeting()}, ${firstName}`}</h1>
+                            <p className="text-[15px] text-white/70">{hasProjects ? summary(stats, canCreate) : `Welcome to ${workspace?.name}.`}</p>
+                        </div>
+                        {canCreate && hasProjects && (
+                            <Button onClick={() => setCreating(true)} className="text-ink bg-white hover:bg-white/90">
                                 <Plus /> Create project
                             </Button>
-                        )
-                    }
-                />
+                        )}
+                    </div>
+                    {hasProjects && (
+                        <dl
+                            className={cn(
+                                'relative mt-7 grid gap-x-4 gap-y-5 border-t border-white/10 pt-6 sm:divide-x sm:divide-white/10',
+                                canCreate ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3',
+                            )}
+                        >
+                            {figures.map((f, i) => (
+                                <div key={f.label} className={cn('min-w-0 sm:px-6', i === 0 && 'sm:pl-0')}>
+                                    <dt className="text-sm text-white/60">{f.label}</dt>
+                                    <dd className="tabular mt-1 text-2xl leading-tight font-semibold tracking-tight sm:text-[28px]">{f.value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
+                </section>
 
                 {!hasProjects ? (
                     <section className="bg-card flex flex-1 items-center justify-center rounded-lg border border-dashed">
@@ -88,19 +144,20 @@ export default function Dashboard({ stats, upcoming, canCreate, hasProjects, cli
                     </section>
                 ) : (
                     <>
-                        <dl
-                            className={cn(
-                                'bg-card grid divide-y rounded-lg border sm:divide-x sm:divide-y-0',
-                                canCreate ? 'sm:grid-cols-4' : 'sm:grid-cols-3',
-                            )}
-                        >
-                            {figures.map((f) => (
-                                <div key={f.label} className="p-5">
-                                    <dt className="text-muted-foreground text-sm">{f.label}</dt>
-                                    <dd className="tabular mt-1 text-2xl font-semibold tracking-tight">{f.value}</dd>
+                        {revenue ? (
+                            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+                                <RevenueChart data={revenue} />
+                                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:content-start">
+                                    <ReplyTime {...replyTime} staff />
+                                    <Pipeline stages={pipeline} />
                                 </div>
-                            ))}
-                        </dl>
+                            </div>
+                        ) : (
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <ReplyTime {...replyTime} staff={canCreate} />
+                                <Pipeline stages={pipeline} />
+                            </div>
+                        )}
 
                         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
                             <section aria-labelledby="upcoming-title" className="space-y-3">

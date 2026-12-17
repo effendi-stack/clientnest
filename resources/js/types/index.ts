@@ -96,6 +96,7 @@ export interface DeliverableVersion {
     uploader: { id: number; name: string } | null;
     created_at: string;
     url: string;
+    download_url: string;
 }
 
 export interface DeliverableSummary {

@@ -149,7 +149,9 @@ class DeliverableController extends Controller
             'note' => $v->note,
             'uploader' => $v->uploader?->only(['id', 'name']),
             'created_at' => $v->created_at?->toIso8601String(),
-            'url' => route('deliverable-versions.file', $v),
+            // The key changes whenever the stored file does, so the long browser cache never shows a stale image.
+            'url' => route('deliverable-versions.file', ['version' => $v, 'k' => substr(md5($v->path), 0, 10)]),
+            'download_url' => route('deliverable-versions.file', ['version' => $v, 'download' => 1]),
         ];
     }
 

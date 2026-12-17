@@ -11,20 +11,51 @@ import { type BreadcrumbItem, type ClientOption, type Project } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
 import { FolderPlus, Plus, Users } from 'lucide-react';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Projects', href: '/projects' }];
+
+// Project id => newest design image, shown as a small cover beside the name.
+const CoversContext = createContext<Record<number, string>>({});
+
+const initials = (name: string) =>
+    name
+        .split(' ')
+        .filter((w) => !['and', 'of', 'the', '&'].includes(w.toLowerCase()))
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase();
+
+function ProjectCell({ project }: { project: Project }) {
+    const cover = useContext(CoversContext)[project.id];
+    return (
+        <Link href={route('projects.show', project.id)} className="group flex items-center gap-3">
+            <span className="bg-muted relative h-9 w-12 shrink-0 overflow-hidden rounded border">
+                {cover ? (
+                    <img src={cover} alt="" className="size-full object-cover object-top" />
+                ) : (
+                    <span
+                        aria-hidden="true"
+                        className="text-muted-foreground absolute inset-0 flex items-center justify-center text-[11px] font-semibold"
+                    >
+                        {initials(project.name)}
+                    </span>
+                )}
+            </span>
+            <span className="min-w-0">
+                <span className="block truncate font-medium group-hover:underline">{project.name}</span>
+                <span className="text-muted-foreground block truncate text-xs">{project.client?.name}</span>
+            </span>
+        </Link>
+    );
+}
 
 const columns: ColumnDef<Project, unknown>[] = [
     {
         accessorKey: 'name',
         header: 'Project',
-        cell: ({ row }) => (
-            <Link href={route('projects.show', row.original.id)} className="group block">
-                <span className="font-medium group-hover:underline">{row.original.name}</span>
-                <span className="text-muted-foreground block text-xs">{row.original.client?.name}</span>
-            </Link>
-        ),
+        cell: ({ row }) => <ProjectCell project={row.original} />,
     },
     { id: 'client', accessorFn: (p) => p.client?.name ?? '', header: 'Client' },
     { accessorKey: 'status', header: 'Status', cell: ({ row }) => <StatusBadge status={row.original.status} /> },
@@ -62,7 +93,17 @@ const columns: ColumnDef<Project, unknown>[] = [
     },
 ];
 
-export default function ProjectsIndex({ projects, clients, can }: { projects: Project[]; clients: ClientOption[]; can: { create: boolean } }) {
+export default function ProjectsIndex({
+    projects,
+    covers,
+    clients,
+    can,
+}: {
+    projects: Project[];
+    covers: Record<number, string>;
+    clients: ClientOption[];
+    can: { create: boolean };
+}) {
     // The command palette's “Create project” opens this page with ?new=1.
     const [creating, setCreating] = useState(() => can.create && new URLSearchParams(window.location.search).has('new'));
 
@@ -96,17 +137,19 @@ export default function ProjectsIndex({ projects, clients, can }: { projects: Pr
                         />
                     </div>
                 ) : (
-                    <DataTable
-                        columns={
-                            can.create
-                                ? columns
-                                : columns.filter((c) => c.id !== 'client' && !('accessorKey' in c && c.accessorKey === 'budget_cents'))
-                        }
-                        data={projects}
-                        hiddenColumns={['client']}
-                        searchPlaceholder="Search projects or clients"
-                        pageSize={10}
-                    />
+                    <CoversContext.Provider value={covers}>
+                        <DataTable
+                            columns={
+                                can.create
+                                    ? columns
+                                    : columns.filter((c) => c.id !== 'client' && !('accessorKey' in c && c.accessorKey === 'budget_cents'))
+                            }
+                            data={projects}
+                            hiddenColumns={['client']}
+                            searchPlaceholder="Search projects or clients"
+                            pageSize={10}
+                        />
+                    </CoversContext.Provider>
                 )}
             </PageContainer>
 

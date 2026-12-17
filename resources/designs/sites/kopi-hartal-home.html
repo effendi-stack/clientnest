@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kopi Hartal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+:root { --green: #1e5b4f; --green-deep: #133d35; --kopi: #4a2c1d; --kaya: #f2b632; --tile: #f7f5f0; --ink: #1d1a17; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1440px; background: var(--tile); color: var(--ink); font: 400 17px/1.55 'Instrument Sans', sans-serif; }
+.display { font-family: 'Big Shoulders Display', sans-serif; text-transform: uppercase; letter-spacing: .01em; line-height: .92; }
+.bar { background: var(--kaya); color: var(--kopi); text-align: center; font-weight: 600; font-size: 14px; padding: 9px; }
+nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 72px; border-bottom: 2px solid var(--ink); }
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--green); }
+.logo svg { height: 24px; width: auto; }
+.logo span { font: 900 22px/1 'Big Shoulders Display'; text-transform: uppercase; letter-spacing: .02em; }
+.v2 .logo svg { height: 46px; } .v2 .logo span { font-size: 40px; }
+.links { display: flex; gap: 36px; font-weight: 500; }
+.cart { border: 2px solid var(--ink); border-radius: 999px; padding: 8px 18px; font-weight: 600; }
+.hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; padding: 64px 72px 72px; align-items: center; }
+.hero h1 { font-size: 118px; color: var(--green); }
+.hero h1 em { font-style: normal; color: var(--kopi); }
+.hero p { margin-top: 26px; max-width: 30em; font-size: 20px; color: #4b463f; }
+.ctas { margin-top: 34px; display: flex; gap: 14px; }
+.btn { display: inline-block; padding: 16px 28px; border-radius: 6px; font-weight: 600; font-size: 17px; }
+.btn.primary { background: var(--green); color: white; }
+.btn.ghost { border: 2px solid var(--ink); }
+.photo { position: relative; border-radius: 12px; overflow: hidden; height: 560px; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .tag { position: absolute; left: 22px; bottom: 22px; background: var(--kaya); color: var(--kopi); font: 800 22px/1 'Big Shoulders Display'; text-transform: uppercase; padding: 12px 16px; border-radius: 4px; }
+.tiles { height: 26px; background: repeating-linear-gradient(90deg, var(--green) 0 26px, var(--tile) 26px 52px); border-block: 2px solid var(--ink); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 72px; }
+.facts div { padding: 34px 32px; border-right: 2px solid var(--ink); }
+.facts div:last-child { border-right: 0; }
+.facts b { display: block; font: 800 44px/1 'Big Shoulders Display'; color: var(--kopi); }
+.section { padding: 88px 72px; }
+.section h2 { font-size: 72px; color: var(--green); }
+.row { display: flex; align-items: end; justify-content: space-between; margin-bottom: 36px; }
+.products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.card { background: white; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.card img { width: 100%; height: 300px; object-fit: cover; display: block; border-bottom: 2px solid var(--ink); }
+.card > div { padding: 20px 22px 24px; }
+.card h3 { font: 800 30px/1 'Big Shoulders Display'; text-transform: uppercase; }
+.card p { color: #6a645b; margin-top: 6px; font-size: 15px; }
+.card .price { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-weight: 600; }
+.card .add { background: var(--kaya); padding: 8px 14px; border-radius: 6px; font-size: 14px; }
+.story { background: var(--green); color: var(--tile); display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; padding: 88px 72px; }
+.story blockquote { font: 800 58px/1 'Big Shoulders Display'; text-transform: uppercase; }
+.story p { font-size: 19px; opacity: .85; margin-top: 8px; }
+footer { background: var(--green-deep); color: #cfe0da; padding: 48px 72px; display: flex; justify-content: space-between; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="bar">Free delivery in the Klang Valley on orders over RM 80</div>
+<nav>
+  <a class="logo" data-pin="logo">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 14h24v10a12 12 0 0 1-24 0z" fill="currentColor"/><path d="M30 16h3a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M12 4c-2 3 2 4 0 7M18 4c-2 3 2 4 0 7M24 4c-2 3 2 4 0 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span>Kopi Hartal</span>
+  </a>
+  <div class="links"><a>Shop beans</a><a>Our cafés</a><a>Wholesale</a><a>Journal</a></div>
+  <a class="cart">Cart (0)</a>
+</nav>
+
+<header class="hero">
+  <div>
+    <h1 class="display" data-pin="headline">
+      <span class="v1-only">Good kopi <em>starts here.</em></span>
+      <span class="v2-only">Meet our new <em>single-origin</em> range.</span>
+    </h1>
+    <p class="v1-only">Small-batch coffee roasted every week in Bangsar, brewed the slow way, served the kopitiam way.</p>
+    <p class="v2-only">Three single-origin coffees from Sabah, Java and Aceh, roasted every Tuesday in Bangsar and delivered within two days.</p>
+    <div class="ctas"><a class="btn primary">Order online</a><a class="btn ghost">Find a café</a></div>
+  </div>
+  <div class="photo" data-pin="hero-photo">
+    <img class="v1-only" src="../photos/cafe-interior.jpg" alt="">
+    <img class="v2-only" src="../photos/coffee-bag.jpg" alt="">
+    <span class="tag v2-only">New: Sabah Ranau, 250 g</span>
+  </div>
+</header>
+
+<div class="tiles"></div>
+<section class="facts">
+  <div><b>Roasted weekly</b>Every bag ships within 7 days of roasting.</div>
+  <div><b>3 cafés</b>Bangsar, Damansara Heights and Petaling Street.</div>
+  <div><b>Since 2016</b>From a kopi cart to a neighbourhood roastery.</div>
+</section>
+<div class="tiles"></div>
+
+<section class="section">
+  <div class="row"><h2 class="display">This week’s beans</h2><a class="btn ghost">See all coffee</a></div>
+  <div class="products">
+    <article class="card"><img src="../photos/coffee-bag.jpg" alt=""><div><h3>Sabah Ranau</h3><p>Brown sugar, cacao nib, ripe plum. Medium roast.</p><div class="price">RM 58 <span class="add">Add to cart</span></div></div></article>
+    <article class="card"><img src="../photos/coffee-beans.jpg" alt=""><div><h3>Hartal House Blend</h3><p>Our kopitiam-style blend. Dark, sweet, made for condensed milk.</p><div class="price">RM 42 <span class="add">Add to cart</span></div></div></article>
+    <article class="card"><img src="../photos/latte.jpg" alt=""><div><h3>Café subscription</h3><p>A fresh bag every fortnight, paused or cancelled any time.</p><div class="price">from RM 76 <span class="add">Subscribe</span></div></div></article>
+  </div>
+</section>
+
+<section class="story">
+  <blockquote>“We roast like it’s 1965 and brew like it’s now.”</blockquote>
+  <div><p>Kopi Hartal started as a single cart outside Pasar Seni. Today we roast for three cafés and 40 neighbourhood shops, but every batch is still tasted by the same two people before it leaves the roastery.</p></div>
+</section>
+<footer><span>Kopi Hartal Sdn Bhd, 18 Jalan Telawi 3, Bangsar</span><span>@kopihartal on Instagram</span><span>hello@kopihartal.my</span></footer>
+<style>.v1 .v2-only, .v2 .v1-only { display: none; }</style>
+<script>document.documentElement.className = new URLSearchParams(location.search).get('v') === '2' ? 'v2' : 'v1';</script>
+</body>
+</html>

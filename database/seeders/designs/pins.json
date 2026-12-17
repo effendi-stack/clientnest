@@ -1,0 +1,55 @@
+{
+  "kopi-hartal-home-v1.jpg": {
+    "logo": [
+      0.0985,
+      0.0381
+    ],
+    "headline": [
+      0.26,
+      0.1721
+    ],
+    "hero-photo": [
+      0.7295,
+      0.2135
+    ]
+  },
+  "kopi-hartal-home-v2.jpg": {
+    "logo": [
+      0.1362,
+      0.0381
+    ],
+    "headline": [
+      0.26,
+      0.1721
+    ],
+    "hero-photo": [
+      0.7295,
+      0.2135
+    ]
+  },
+  "kopi-hartal-order-v1.jpg": {},
+  "seri-wangi-home-v1.jpg": {
+    "cta": [
+      0.1793,
+      0.2699
+    ]
+  },
+  "seri-wangi-home-v2.jpg": {
+    "cta": [
+      0.1793,
+      0.2699
+    ]
+  },
+  "gerak-deck-v1.jpg": {
+    "q3": [
+      0.3783,
+      0.7182
+    ]
+  },
+  "kasut-lab-product-v1.jpg": {
+    "size-guide": [
+      0.9318,
+      0.2976
+    ]
+  }
+}

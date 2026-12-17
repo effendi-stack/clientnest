@@ -124,6 +124,8 @@ export default function DeliverableShow({ project, deliverable, history, comment
     );
     const version = versions[index];
     const viewingLatest = version?.id === latest?.id;
+    // Full web pages are much taller than the screen: show them at full width and scroll, like a browser.
+    const tall = !!version?.width && !!version?.height && version.height / version.width > 1.1;
     const threads = comments.filter((c) => c.version_id === version?.id);
     const pins = threads.filter((t) => t.pin && (showResolved || !t.resolved_at));
     const openCount = threads.filter((t) => !t.resolved_at).length;
@@ -238,11 +240,22 @@ export default function DeliverableShow({ project, deliverable, history, comment
                     <div
                         className={cn(
                             'relative flex min-h-[420px] flex-1 bg-[#e6e8ed] dark:bg-[#0f1122]',
-                            actualSize ? 'items-start justify-start overflow-auto' : 'items-center justify-center p-4 sm:p-8',
+                            actualSize
+                                ? 'items-start justify-start overflow-auto'
+                                : tall
+                                  ? 'items-start justify-center overflow-y-auto p-4 sm:p-8'
+                                  : 'items-center justify-center p-4 sm:p-8',
                         )}
                     >
                         {version?.is_image ? (
-                            <div className={cn('relative', !actualSize && 'max-h-full', commenting && 'cursor-crosshair')} onClick={placePin}>
+                            <div
+                                className={cn(
+                                    'relative',
+                                    !actualSize && (tall ? 'w-full max-w-5xl' : 'max-h-full'),
+                                    commenting && 'cursor-crosshair',
+                                )}
+                                onClick={placePin}
+                            >
                                 <img
                                     key={version.id}
                                     src={version.url}
@@ -251,7 +264,7 @@ export default function DeliverableShow({ project, deliverable, history, comment
                                     height={version.height ?? undefined}
                                     className={cn(
                                         'block bg-white shadow-[0_1px_0_rgba(26,29,51,0.06),0_24px_48px_-24px_rgba(26,29,51,0.45)]',
-                                        actualSize ? 'max-w-none' : 'h-auto max-h-[calc(100dvh-13rem)] w-auto max-w-full',
+                                        actualSize ? 'max-w-none' : tall ? 'h-auto w-full' : 'h-auto max-h-[calc(100dvh-13rem)] w-auto max-w-full',
                                     )}
                                 />
                                 {pins.map((t) => (
@@ -297,7 +310,10 @@ export default function DeliverableShow({ project, deliverable, history, comment
                                     <div
                                         key={deliverable.decided_at}
                                         aria-hidden="true"
-                                        className="animate-stamp border-approved text-approved bg-background/85 absolute right-4 bottom-4 rotate-[-9deg] rounded-md border-[3px] px-4 py-1.5 text-center backdrop-blur-sm"
+                                        className={cn(
+                                            'animate-stamp border-approved text-approved bg-background/85 absolute right-4 rotate-[-9deg] rounded-md border-[3px] px-4 py-1.5 text-center backdrop-blur-sm',
+                                            tall ? 'top-24' : 'bottom-4',
+                                        )}
                                         style={{ animationDelay: '150ms' }}
                                     >
                                         <p className="text-lg leading-none font-bold tracking-wide">Approved</p>
@@ -445,7 +461,7 @@ export default function DeliverableShow({ project, deliverable, history, comment
                                 </dd>
                             </dl>
                             <Button asChild variant="ghost" size="sm" className="-ml-3">
-                                <a href={`${version.url}?download=1`}>
+                                <a href={version.download_url}>
                                     <Download /> Download original
                                 </a>
                             </Button>

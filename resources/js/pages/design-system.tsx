@@ -32,7 +32,8 @@ const sections = [
 ];
 
 const colours = [
-    { name: 'Ink', token: 'bg-primary', role: 'Text, primary actions' },
+    { name: 'Ink', token: 'bg-ink', role: 'Text, sidebar, hero panels' },
+    { name: 'Proof indigo', token: 'bg-primary', role: 'Primary actions, focus, highlights' },
     { name: 'Paper', token: 'bg-background', role: 'Page background' },
     { name: 'Card', token: 'bg-card', role: 'Raised surfaces' },
     { name: 'Graphite', token: 'bg-muted-foreground', role: 'Secondary text' },

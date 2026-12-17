@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gerak Fitness, Series A</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,800..900&display=block" rel="stylesheet">
+<style>
+:root { --navy: #0d1b3d; --orange: #ff5a1f; --ice: #f4f6fb; --muted: #8b95b0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1600px; background: #c9cfdc; padding: 0; font: 400 20px/1.45 'Archivo', sans-serif; color: var(--navy); }
+.slide { width: 1600px; height: 900px; position: relative; overflow: hidden; }
+.slide + .slide { margin-top: 24px; }
+.cover { background: var(--navy); color: white; display: grid; grid-template-columns: 1fr 1fr; }
+.cover .text { padding: 88px 96px; display: flex; flex-direction: column; }
+.word { font: italic 900 132px/.85 'Archivo'; font-stretch: 112%; letter-spacing: -.02em; }
+.word span { color: var(--orange); }
+.cover h1 { margin-top: 48px; font: 700 46px/1.1 'Archivo'; font-stretch: 85%; max-width: 13em; }
+.cover p { margin-top: 18px; color: #b8c1da; max-width: 26em; }
+.cover .meta { margin-top: auto; display: flex; gap: 40px; font-size: 16px; color: #b8c1da; }
+.cover .meta b { display: block; color: white; font-size: 18px; }
+.cover .photo { position: relative; }
+.cover img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); }
+.cover .photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--navy), rgba(13,27,61,0) 30%); }
+.stamp { position: absolute; right: 48px; top: 48px; z-index: 1; background: var(--orange); color: var(--navy); font: 800 18px/1 'Archivo'; font-stretch: 90%; padding: 12px 16px; text-transform: uppercase; letter-spacing: .04em; }
+.traction { background: var(--ice); padding: 72px 96px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 72px; }
+.kicker { font: 800 16px/1 'Archivo'; color: var(--orange); text-transform: uppercase; letter-spacing: .08em; }
+.traction h2 { font: 800 54px/1.02 'Archivo'; font-stretch: 85%; margin-top: 14px; max-width: 14em; }
+.chart { margin-top: 44px; height: 470px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; align-items: end; border-bottom: 3px solid var(--navy); padding: 0 10px; position: relative; }
+.chart::before { content: ''; position: absolute; inset: 0 0 0 0; background: repeating-linear-gradient(0deg, transparent 0 93px, #dde2ee 93px 94px); }
+.bar { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: end; height: 100%; }
+.bar i { display: block; width: 100%; background: #b9c3dd; border-radius: 6px 6px 0 0; }
+.bar.now i { background: var(--orange); }
+.bar b { font: 800 34px/1 'Archivo'; font-stretch: 90%; margin-bottom: 12px; }
+.bar small { position: absolute; bottom: -38px; font-weight: 600; font-size: 17px; color: var(--muted); }
+.kpis { display: grid; gap: 28px; align-content: start; padding-top: 18px; }
+.kpi { background: white; border-radius: 10px; padding: 28px 30px; box-shadow: 0 1px 0 #dde2ee; }
+.kpi b { display: block; font: 900 64px/1 'Archivo'; font-stretch: 85%; }
+.kpi b em { font-style: normal; color: var(--orange); }
+.kpi span { display: block; margin-top: 8px; color: #4f5b7a; font-size: 18px; }
+.foot { position: absolute; left: 96px; right: 96px; bottom: 30px; display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<section class="slide cover">
+  <div class="text">
+    <div class="word">GER<span>AK</span></div>
+    <h1>Book any fitness class in the Klang Valley in two taps.</h1>
+    <p>One membership for 64 studios: spin, Muay Thai, pilates, HIIT and more. Series A, 2027.</p>
+    <div class="meta"><div><b>RM 8.5 million</b>Raising</div><div><b>18,100</b>Paying members</div><div><b>Kuala Lumpur</b>Founded 2024</div></div>
+  </div>
+  <div class="photo"><span class="stamp">Confidential</span><img src="../photos/gym-ropes.jpg" alt=""></div>
+</section>
+<section class="slide traction">
+  <div>
+    <div class="kicker">Traction</div>
+    <h2>Paying members have grown every quarter this year.</h2>
+    <div class="chart">
+      <div class="bar"><b>4,200</b><i style="height: 22%"></i><small>Q1 2026</small></div>
+      <div class="bar"><b>7,900</b><i style="height: 41%"></i><small>Q2 2026</small></div>
+      <div class="bar"><b data-pin="q3">12,600</b><i style="height: 66%"></i><small>Q3 2026</small></div>
+      <div class="bar now"><b>18,100</b><i style="height: 94%"></i><small>Q4 2026</small></div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>71<em>%</em></b><span>of members still booking after six months</span></div>
+    <div class="kpi"><b>3.4</b><span>classes booked per member each month</span></div>
+    <div class="kpi"><b>RM 26</b><span>average take per booking, up from RM 19</span></div>
+  </div>
+  <div class="foot"><span>Gerak Fitness, Series A, confidential</span><span>Source: internal data, October 2026 report</span></div>
+</section>
+</body>
+</html>

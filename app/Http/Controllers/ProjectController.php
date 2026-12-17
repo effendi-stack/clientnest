@@ -10,6 +10,7 @@ use App\Http\Resources\ProjectResource;
 use App\Models\Activity;
 use App\Models\Client;
 use App\Models\Deliverable;
+use App\Models\DeliverableVersion;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +34,7 @@ class ProjectController extends Controller
 
         return Inertia::render('projects/index', [
             'projects' => ProjectResource::collection($projects)->resolve(),
+            'covers' => $this->covers($projects->modelKeys()),
             'clients' => $this->clientOptions($request),
             'can' => ['create' => $request->user()->can('create', Project::class)],
         ]);
@@ -156,5 +158,24 @@ class ProjectController extends Controller
         }
 
         return Client::orderBy('name')->get(['id', 'name'])->toArray();
+    }
+
+    /**
+     * The newest uploaded image for each project, shown as a small cover in the list.
+     *
+     * @param  list<int>  $projectIds
+     * @return array<int, string> project id => image URL
+     */
+    private function covers(array $projectIds): array
+    {
+        return DeliverableVersion::query()
+            ->join('deliverables', 'deliverables.id', '=', 'deliverable_versions.deliverable_id')
+            ->whereIn('deliverables.project_id', $projectIds)
+            ->where('deliverable_versions.mime_type', 'like', 'image/%')
+            ->orderByDesc('deliverable_versions.created_at')
+            ->get(['deliverable_versions.*', 'deliverables.project_id'])
+            ->unique('project_id')
+            ->mapWithKeys(fn (DeliverableVersion $v) => [$v->project_id => Deliverables::versionData($v)['url']])
+            ->all();
     }
 }

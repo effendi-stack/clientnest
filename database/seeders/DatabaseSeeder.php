@@ -15,7 +15,6 @@ use App\Models\Client;
 use App\Models\Project;
 use App\Models\User;
 use App\Models\Workspace;
-use Database\Seeders\Support\MockDesign;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
@@ -115,11 +114,16 @@ class DatabaseSeeder extends Seeder
         Notification::fake(); // no demo emails while seeding
         Event::fake([DeliverableChanged::class]); // nobody is watching live during a seed
 
-        $palettes = [
-            'Kopi Hartal' => ['bg' => '#fbf7f2', 'ink' => '#2b1d14', 'accent' => '#b5651d', 'soft' => '#ead9c6'],
-            'Seri Wangi Florist' => ['bg' => '#fdf8fa', 'ink' => '#3a2230', 'accent' => '#c44d7a', 'soft' => '#f2d7e2'],
-            'Gerak Fitness' => ['bg' => '#f4f7fb', 'ink' => '#0f1d33', 'accent' => '#1e6bd6', 'soft' => '#d6e3f5'],
-            'Kasut Lab' => ['bg' => '#f6f6f3', 'ink' => '#1c1c1a', 'accent' => '#3c8d5a', 'soft' => '#dfe7da'],
+        // Real web pages for the fictional client brands, rendered by `npm run designs:render`
+        // (sources in resources/designs/sites). One image per version, in order.
+        $designs = base_path('database/seeders/designs');
+        $anchors = json_decode((string) file_get_contents("{$designs}/pins.json"), true);
+        $files = [
+            'Homepage' => ['kopi-hartal-home-v1.jpg', 'kopi-hartal-home-v2.jpg'],
+            'Order page' => ['kopi-hartal-order-v1.jpg'],
+            'Website mock-up' => ['seri-wangi-home-v1.jpg', 'seri-wangi-home-v2.jpg'],
+            'Cover and traction' => ['gerak-deck-v1.jpg'],
+            'Product page' => ['kasut-lab-product-v1.jpg'],
         ];
 
         // [project, title, client brand, [[version note, decision, decision note, days ago]...], team note]
@@ -143,21 +147,24 @@ class DatabaseSeeder extends Seeder
             ], null],
         ];
 
-        // Pinned feedback per "title|round": [x, y, author, comment, resolved?, [reply author, reply]?]
-        // x and y are fractions of the image, placed on real features of the mock design.
+        // Pinned feedback per "title|round": [anchor, author, comment, resolved?, [reply author, reply]?]
+        // The anchor is a data-pin element on the page, so each pin sits on the thing it talks about.
         $pins = [
             'Homepage|0' => [
-                [0.08, 0.07, $client, 'The logo gets a bit lost up here. Can it be bigger?', true, [$member, 'Bumping it up in the next version.']],
-                [0.71, 0.33, $client, 'Could this show the new single-origin bags instead?', true, null],
+                ['logo', $client, 'The logo gets a bit lost up here. Can it be bigger?', true, [$member, 'Bumping it up in the next version.']],
+                ['hero-photo', $client, 'Could this show the new single-origin bags instead?', true, null],
             ],
             'Homepage|1' => [
-                [0.27, 0.19, $client, 'Much better! Could the headline say "Single origin, roasted in KL"?', false, [$admin, 'Yes, easy change. We will add it once the rest is signed off.']],
+                ['headline', $client, 'Much better! Could the headline say "Single origin, roasted in KL"?', false, [$admin, 'Yes, easy change. We will add it once the rest is signed off.']],
             ],
             'Website mock-up|0' => [
-                [0.15, 0.45, $client, 'This pink feels loud for wedding clients.', true, null],
+                ['cta', $client, 'This pink feels loud for wedding clients.', true, null],
             ],
             'Cover and traction|0' => [
-                [0.5, 0.74, $client, 'Can we double-check the Q3 number with our finance team before this goes out?', false, null],
+                ['q3', $client, 'Can we double-check the Q3 number with our finance team before this goes out?', false, null],
+            ],
+            'Product page|0' => [
+                ['size-guide', $member, 'Should the size guide open in a drawer so people keep their place?', false, [$admin, 'Agreed, a drawer. I will mock it up for the next round.']],
             ],
         ];
 
@@ -174,15 +181,17 @@ class DatabaseSeeder extends Seeder
             foreach ($rounds as $i => [$note, $decision, $decisionNote, $daysAgo]) {
                 Carbon::setTestNow($base->copy()->subDays($daysAgo)->setTime(10, 15));
 
+                $name = $files[$title][$i];
                 $tmp = tempnam(sys_get_temp_dir(), 'design');
-                file_put_contents($tmp, MockDesign::png($palettes[$brand], $i + 1));
-                $file = new UploadedFile($tmp, str($title)->slug().'-v'.($i + 1).'.png', 'image/png', null, true);
+                copy("{$designs}/{$name}", $tmp);
+                $file = new UploadedFile($tmp, $name, 'image/jpeg', null, true);
 
                 $uploader = $i % 2 === 0 ? $member : $admin;
                 $version = $upload->handle($project, $uploader, $file, $deliverable, ['title' => $title, 'description' => $teamNote, 'note' => $note]);
                 $deliverable = $version->deliverable;
 
-                foreach ($pins["{$title}|{$i}"] ?? [] as $n => [$x, $y, $author, $body, $resolved, $reply]) {
+                foreach ($pins["{$title}|{$i}"] ?? [] as $n => [$anchor, $author, $body, $resolved, $reply]) {
+                    [$x, $y] = $anchors[$name][$anchor];
                     Carbon::setTestNow($base->copy()->subDays($daysAgo)->setTime(13, 5 + $n * 7));
                     $pin = $deliverable->comments()->create([
                         'deliverable_version_id' => $version->id, 'user_id' => $author->id, 'body' => $body,
@@ -230,6 +239,15 @@ class DatabaseSeeder extends Seeder
 
         // [project, lines [description, qty, RM], SST?, sent days ago, terms in days, paid: [days ago, via, by]|null, notes]
         $invoices = [
+            // Six months of earlier work, all paid: gives the dashboard's revenue chart a real history.
+            ['Product launch site', [['Discovery and wireframes', 1, 2900]], true, 165, 14, [154, 'bank_transfer', $admin], null],
+            ['Website care plan', [['Care plan, July', 1, 600]], false, 150, 14, [141, 'card', $admin], null],
+            ['Menu and signage', [['Deposit: 50% of menu and signage', 1, 2100]], false, 128, 14, [120, 'card', $client], null],
+            ['Website care plan', [['Care plan, August', 1, 600], ['Merdeka campaign banners', 4, 180]], false, 120, 14, [112, 'card', $admin], null],
+            ['Brand refresh', [['Brand workshop and moodboards', 1, 3200]], true, 98, 14, [86, 'bank_transfer', $admin], null],
+            ['Website care plan', [['Care plan, September', 1, 600]], false, 90, 14, [83, 'card', $admin], null],
+            ['Product launch site', [['Design and build, milestone 1', 1, 3400]], true, 74, 14, [63, 'bank_transfer', $admin], null],
+            ['Website care plan', [['Care plan, October', 1, 600], ['Deepavali banners', 3, 180]], false, 60, 14, [52, 'card', $admin], null],
             ['Menu and signage', [['Menu board design (3 boards)', 3, 650], ['Window signage, two sizes', 1, 1100], ['Print supervision', 2.5, 120]], false, 50, 14, [45, 'card', $client], null],
             ['Product launch site', [['One-page launch site design and build', 1, 7800], ['Product photography retouching', 24, 45]], true, 30, 14, [22, 'bank_transfer', $admin], null],
             ['Investor deck', [['Deck story and structure workshop', 1, 1500], ['Slide design, 18 slides', 18, 220], ['Financial summary charts', 4, 180]], false, 28, 14, null, null],

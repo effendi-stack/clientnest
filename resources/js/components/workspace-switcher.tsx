@@ -1,3 +1,4 @@
+import { Wordmark } from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
@@ -15,14 +16,12 @@ export function WorkspaceSwitcher() {
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
-                            <div className="flex aspect-square size-8 items-center justify-center">
-                                <AppLogoIcon className="text-sidebar-primary size-7 fill-current" />
+                            <AppLogoIcon className="text-sidebar-primary size-8 shrink-0 [--logo-nest:var(--sidebar-primary-foreground)]" />
+                            <div className="grid flex-1 gap-1 text-left leading-none">
+                                <Wordmark className="text-sidebar-accent-foreground" />
+                                <span className="text-sidebar-foreground/75 truncate text-xs">{workspace?.name}</span>
                             </div>
-                            <div className="grid flex-1 text-left leading-tight">
-                                <span className="truncate text-[15px] font-semibold tracking-tight">ClientNest</span>
-                                <span className="text-muted-foreground truncate text-xs">{workspace?.name}</span>
-                            </div>
-                            <ChevronsUpDown className="text-muted-foreground ml-auto size-4" />
+                            <ChevronsUpDown className="text-sidebar-foreground/60 ml-auto size-4" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-(--radix-dropdown-menu-trigger-width) min-w-60" align="start" sideOffset={4}>

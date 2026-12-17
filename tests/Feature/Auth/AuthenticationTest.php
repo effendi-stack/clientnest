@@ -49,6 +49,13 @@ class AuthenticationTest extends TestCase
         $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
-        $response->assertRedirect('/');
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_the_home_page_sends_guests_to_sign_in_and_members_to_the_dashboard()
+    {
+        $this->get('/')->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create())->get('/')->assertRedirect(route('dashboard'));
     }
 }
