@@ -14,10 +14,18 @@ export function Wordmark({ className }: { className?: string }) {
     );
 }
 
-export default function AppLogo({ className }: { className?: string }) {
+/** `inverse` is for dark backgrounds in either theme: a white mark with the ink nest. */
+export default function AppLogo({ className, inverse = false }: { className?: string; inverse?: boolean }) {
     return (
-        <span className={cn('inline-flex items-center gap-2', className)}>
-            <AppLogoIcon className="text-ink dark:text-ink-foreground size-7 shrink-0 [--logo-nest:var(--ink-foreground)] dark:[--logo-nest:var(--ink)]" />
+        <span className={cn('inline-flex items-center gap-2', inverse && 'text-white', className)}>
+            <AppLogoIcon
+                className={cn(
+                    'size-7 shrink-0',
+                    inverse
+                        ? 'text-white [--logo-nest:var(--ink)]'
+                        : 'text-ink dark:text-ink-foreground [--logo-nest:var(--ink-foreground)] dark:[--logo-nest:var(--ink)]',
+                )}
+            />
             <Wordmark />
         </span>
     );

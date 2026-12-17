@@ -52,9 +52,9 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function test_the_home_page_sends_guests_to_sign_in_and_members_to_the_dashboard()
+    public function test_the_home_page_shows_guests_the_landing_page_and_members_their_dashboard()
     {
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('landing'));
 
         $this->actingAs(User::factory()->create())->get('/')->assertRedirect(route('dashboard'));
     }

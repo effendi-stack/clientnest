@@ -29,6 +29,11 @@ export default [
         },
     },
     {
+        // Build scripts and the browser-test setup run in Node, not the browser.
+        files: ['scripts/**/*.mjs', 'e2e/**/*.mjs', '*.config.{js,ts}'],
+        languageOptions: { globals: { ...globals.node } },
+    },
+    {
         plugins: {
             'react-hooks': reactHooks,
         },

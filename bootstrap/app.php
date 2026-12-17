@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Hosting platforms put the app behind their own HTTPS proxy. Trust it, so links
+        // and secure cookies use https. Set TRUSTED_PROXIES to the proxy's address if you know it.
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
+
         $middleware->web(append: [
             EnsureCurrentWorkspace::class,
             HandleInertiaRequests::class,

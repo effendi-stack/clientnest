@@ -1,4 +1,3 @@
-/* global process */
 // Writes .env.e2e: the normal settings, pointed at a separate database, so the
 // browser tests never touch your own data. Takes the port as its only argument.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,6 +12,7 @@ const overrides = {
     DB_DATABASE: 'clientnest_e2e',
     QUEUE_CONNECTION: 'sync', // broadcasts and emails happen during the request
     MAIL_MAILER: 'array',
+    DEMO_MODE: 'true', // so the landing page's demo buttons can be tested
     STRIPE_SECRET: '',
     STRIPE_WEBHOOK_SECRET: '',
 };

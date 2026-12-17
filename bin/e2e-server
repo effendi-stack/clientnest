@@ -23,12 +23,14 @@ node e2e/make-env.mjs "$PORT"
 grep -q '^APP_KEY=base64' .env.e2e || "$PHP" artisan key:generate --force >/dev/null
 
 # Create the database the first time; the seeder then fills it fresh on every run.
-DB="$(grep '^DB_DATABASE=' .env.e2e | cut -d= -f2)"
+DB="${DB_DATABASE:-$(grep '^DB_DATABASE=' .env.e2e | cut -d= -f2)}"
 "$PHP" -r '
     $env = [];
     foreach (file(".env.e2e") as $line) {
         if (preg_match("/^([A-Z0-9_]+)=(.*)$/", trim($line), $m)) $env[$m[1]] = trim($m[2], "\"");
     }
+    // Real environment variables win, as they do in Laravel (that is how CI passes the database login).
+    foreach (["DB_HOST", "DB_PORT", "DB_USERNAME", "DB_PASSWORD"] as $k) if (getenv($k) !== false) $env[$k] = getenv($k);
     $pdo = new PDO("pgsql:host={$env["DB_HOST"]};port={$env["DB_PORT"]};dbname=postgres", $env["DB_USERNAME"], $env["DB_PASSWORD"] ?? "");
     $exists = $pdo->query("select 1 from pg_database where datname = " . $pdo->quote($argv[1]))->fetchColumn();
     if (! $exists) { $pdo->exec("create database \"" . $argv[1] . "\""); echo "Created database {$argv[1]}\n"; }

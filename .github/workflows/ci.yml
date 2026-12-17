@@ -42,8 +42,8 @@ jobs:
       - name: Frontend lint (ESLint)
         run: npx eslint .
 
-      - name: Type check (TypeScript)
-        run: npx tsc --noEmit
+      - name: Type check (TypeScript, app and browser tests)
+        run: npm run types
 
   tests:
     name: Tests (PostgreSQL)
@@ -102,3 +102,72 @@ jobs:
 
       - name: Run tests (Pest)
         run: vendor/bin/pest
+
+  browser:
+    name: Browser and accessibility tests (Playwright)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: clientnest
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: clientnest_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clientnest"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: clientnest_e2e
+      DB_USERNAME: clientnest
+      DB_PASSWORD: secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          extensions: pdo_pgsql, gd
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # The build reads the Reverb settings from .env, so it comes after this.
+      - name: Prepare app
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Run browser tests
+        run: npm run test:e2e
+
+      - name: Keep the report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

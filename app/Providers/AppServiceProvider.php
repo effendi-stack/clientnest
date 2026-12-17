@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Payments\PaymentGateway;
 use App\Payments\StripeGateway;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +23,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
+
+        // Anyone can use the public demo, so it must never email real addresses (invitations, invoices).
+        if (config('clientnest.demo')) {
+            config(['mail.default' => 'log']);
+        }
     }
 }

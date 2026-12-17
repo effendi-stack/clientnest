@@ -4,9 +4,11 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DesignSystemController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SwitchWorkspaceController;
@@ -14,8 +16,9 @@ use App\Http\Controllers\TeamController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
-// No public landing page yet: send people straight into the app, or to sign in.
-Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
+// Signed-in people go straight to their dashboard; everyone else sees what ClientNest is.
+Route::get('/', LandingController::class)->name('home');
+Route::post('demo/{as}', DemoController::class)->middleware(['guest', 'throttle:20,1'])->name('demo');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
