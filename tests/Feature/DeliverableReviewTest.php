@@ -147,6 +147,35 @@ it('serves files only to people who can see the project', function () {
     $this->get("/files/{$version->id}")->assertRedirect('/login');
 });
 
+it('makes a small preview of the top of tall designs', function () {
+    $this->actingAs($this->member)->post("/projects/{$this->project->id}/deliverables", [
+        'title' => 'Landing page',
+        'file' => UploadedFile::fake()->image('landing.png', 1440, 4200),
+    ])->assertSessionHasNoErrors();
+    $version = Deliverable::latest('id')->firstOrFail()->versions()->first();
+
+    Storage::disk('local')->assertExists($version->thumb_path);
+    [$width, $height] = getimagesizefromstring(Storage::disk('local')->get($version->thumb_path));
+    expect([$width, $height])->toBe([640, 480]);
+
+    $this->actingAs($this->clientUser)->get("/files/{$version->id}?thumb=1")
+        ->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+    $outsider = User::factory()->withWorkspace()->create();
+    $this->actingAs($outsider)->get("/files/{$version->id}?thumb=1")->assertNotFound();
+});
+
+it('skips the preview for PDFs and still serves them', function () {
+    $this->actingAs($this->member)->post("/projects/{$this->project->id}/deliverables", [
+        'title' => 'Brand guidelines',
+        'file' => UploadedFile::fake()->create('guidelines.pdf', 120, 'application/pdf'),
+    ])->assertSessionHasNoErrors();
+    $version = Deliverable::latest('id')->firstOrFail()->versions()->first();
+
+    expect($version->thumb_path)->toBeNull();
+    $this->actingAs($this->clientUser)->get("/files/{$version->id}?thumb=1")
+        ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+});
+
 it('keeps a deliverable inside its own project in the URL', function () {
     $deliverable = uploadDesign($this);
     $otherProject = Project::factory()->create(['client_id' => $this->project->client_id]);

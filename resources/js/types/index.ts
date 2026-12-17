@@ -97,6 +97,7 @@ export interface DeliverableVersion {
     created_at: string;
     url: string;
     download_url: string;
+    thumb_url: string | null;
 }
 
 export interface DeliverableSummary {

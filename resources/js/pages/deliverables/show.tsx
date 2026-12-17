@@ -89,7 +89,7 @@ function ReviewPanel({ projectId, deliverable }: { projectId: number; deliverabl
 
     return (
         <div className="grid gap-2">
-            <Button onClick={() => send('approved')} disabled={processing} className="bg-approved hover:bg-approved/90 text-white">
+            <Button onClick={() => send('approved')} disabled={processing} className="bg-approved hover:bg-approved/90 text-approved-foreground">
                 {processing ? <LoaderCircle className="animate-spin" /> : <Check />}
                 Approve this version
             </Button>

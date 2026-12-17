@@ -31,7 +31,7 @@ export function ProofSheet() {
                     ))}
 
                     <div
-                        className="bg-card animate-pin absolute top-[13%] left-[13%] w-44 rounded-md border p-2.5 text-[11px] leading-snug shadow-lg"
+                        className="bg-card text-card-foreground animate-pin absolute top-[13%] left-[13%] w-44 rounded-md border p-2.5 text-[11px] leading-snug shadow-lg"
                         style={{ animationDelay: '850ms' }}
                     >
                         <p className="font-medium">Aisyah, client</p>

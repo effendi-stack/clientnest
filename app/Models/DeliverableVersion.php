@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One uploaded file. Never public: files are served through an authorised route. */
 class DeliverableVersion extends Model
 {
-    protected $fillable = ['number', 'disk', 'path', 'original_name', 'mime_type', 'size_bytes', 'width', 'height', 'note', 'uploaded_by'];
+    protected $fillable = ['number', 'disk', 'path', 'thumb_path', 'original_name', 'mime_type', 'size_bytes', 'width', 'height', 'note', 'uploaded_by'];
 
     protected function casts(): array
     {

@@ -90,7 +90,7 @@ export function RevenueChart({ data }: { data: RevenueMonth[] }) {
 
             <div className="mt-4 h-56" aria-hidden="true">
                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
+                    <BarChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
                         <CartesianGrid vertical={false} stroke="var(--border)" />
                         <XAxis
                             dataKey="month"
@@ -128,25 +128,28 @@ export function RevenueChart({ data }: { data: RevenueMonth[] }) {
                 </ResponsiveContainer>
             </div>
 
-            <table className="sr-only">
-                <caption>Money invoiced each month, paid and waiting for payment</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Month</th>
-                        <th scope="col">Paid</th>
-                        <th scope="col">Waiting for payment</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {data.map((m) => (
-                        <tr key={m.month}>
-                            <th scope="row">{monthLong.format(toDate(m.month))}</th>
-                            <td>{formatMoney(m.paid)}</td>
-                            <td>{formatMoney(m.awaiting)}</td>
+            {/* sr-only goes on a wrapper: browsers ignore a 1px width on a table itself. */}
+            <div className="sr-only">
+                <table>
+                    <caption>Money invoiced each month, paid and waiting for payment</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Month</th>
+                            <th scope="col">Paid</th>
+                            <th scope="col">Waiting for payment</th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {data.map((m) => (
+                            <tr key={m.month}>
+                                <th scope="row">{monthLong.format(toDate(m.month))}</th>
+                                <td>{formatMoney(m.paid)}</td>
+                                <td>{formatMoney(m.awaiting)}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </section>
     );
 }

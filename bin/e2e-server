@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Starts a throwaway copy of ClientNest for the Playwright tests: its own database
+# (clientnest_e2e), fresh demo data, emails kept in memory and jobs run straight away.
+# Playwright runs this for you: npm run test:e2e
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+php_ok() { "$1" -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' 2>/dev/null; }
+PHP="${PHP:-php}"
+if ! php_ok "$PHP"; then
+    for candidate in php8.4 /opt/homebrew/opt/php@8.4/bin/php /usr/local/opt/php@8.4/bin/php; do
+        if command -v "$candidate" >/dev/null 2>&1 && php_ok "$candidate"; then PHP="$candidate"; break; fi
+    done
+fi
+
+PORT="${E2E_PORT:-8020}"
+export APP_ENV=e2e # makes Laravel read .env.e2e
+
+# `bin/e2e-server reverb` starts just the websocket server, with the same PHP.
+if [ "${1:-}" = "reverb" ]; then exec "$PHP" artisan reverb:start; fi
+
+node e2e/make-env.mjs "$PORT"
+grep -q '^APP_KEY=base64' .env.e2e || "$PHP" artisan key:generate --force >/dev/null
+
+# Create the database the first time; the seeder then fills it fresh on every run.
+DB="$(grep '^DB_DATABASE=' .env.e2e | cut -d= -f2)"
+"$PHP" -r '
+    $env = [];
+    foreach (file(".env.e2e") as $line) {
+        if (preg_match("/^([A-Z0-9_]+)=(.*)$/", trim($line), $m)) $env[$m[1]] = trim($m[2], "\"");
+    }
+    $pdo = new PDO("pgsql:host={$env["DB_HOST"]};port={$env["DB_PORT"]};dbname=postgres", $env["DB_USERNAME"], $env["DB_PASSWORD"] ?? "");
+    $exists = $pdo->query("select 1 from pg_database where datname = " . $pdo->quote($argv[1]))->fetchColumn();
+    if (! $exists) { $pdo->exec("create database \"" . $argv[1] . "\""); echo "Created database {$argv[1]}\n"; }
+' "$DB"
+
+"$PHP" artisan migrate:fresh --seed --force
+exec "$PHP" artisan serve --host=127.0.0.1 --port="$PORT"

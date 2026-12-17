@@ -49,8 +49,9 @@ class DashboardController extends Controller
                 'status' => $s->value,
                 'count' => (int) ($countsByStatus[$s->value] ?? 0),
             ], ProjectStatus::cases()),
-            'revenue' => fn () => $user->currentRole()?->isStaff() ? $this->revenue() : null,
-            'replyTime' => fn () => $this->replyTime($user),
+            // The heavier queries load just after the page paints, behind a skeleton.
+            'revenue' => Inertia::defer(fn () => $user->currentRole()?->isStaff() ? $this->revenue() : null, 'insights'),
+            'replyTime' => Inertia::defer(fn () => $this->replyTime($user), 'insights'),
             'activity' => fn () => Activity::visibleTo($user)->with('user:id,name')->latest()->latest('id')->limit(12)->get()->map->toFeedItem(),
         ]);
     }

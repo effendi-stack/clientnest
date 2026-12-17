@@ -15,7 +15,7 @@ export function DeliverableCard({ projectId, deliverable }: { projectId: number;
             <div className="bg-muted relative aspect-[4/3] overflow-hidden border-b">
                 {latest?.is_image ? (
                     <img
-                        src={latest.url}
+                        src={latest.thumb_url ?? latest.url}
                         alt=""
                         loading="lazy"
                         className="size-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"

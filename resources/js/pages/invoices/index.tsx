@@ -43,7 +43,11 @@ const columns: ColumnDef<InvoiceSummary, unknown>[] = [
         cell: ({ row }) => row.original.project?.client,
     },
     { accessorKey: 'status', header: 'Status', cell: ({ row }) => <StatusBadge status={row.original.status} /> },
-    { accessorKey: 'issue_date', header: 'Issued', cell: ({ row }) => <span className="tabular">{formatDate(row.original.issue_date)}</span> },
+    {
+        accessorKey: 'issue_date',
+        header: 'Issued',
+        cell: ({ row }) => <span className="tabular whitespace-nowrap">{formatDate(row.original.issue_date)}</span>,
+    },
     {
         accessorKey: 'due_date',
         header: 'Due',
@@ -51,7 +55,7 @@ const columns: ColumnDef<InvoiceSummary, unknown>[] = [
             const open = row.original.status === 'sent' || row.original.status === 'overdue';
             const due = dueLabel(row.original.due_date, !open);
             return (
-                <div className="tabular">
+                <div className="tabular whitespace-nowrap">
                     <span>{formatDate(row.original.due_date)}</span>
                     {due && due.tone !== 'muted' && (
                         <span className={cn('block text-xs', due.tone === 'late' ? 'text-destructive' : 'text-changes')}>{due.text}</span>

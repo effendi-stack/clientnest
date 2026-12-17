@@ -54,6 +54,7 @@
     --color-markup: var(--markup);
     --color-markup-foreground: var(--markup-foreground);
     --color-approved: var(--approved);
+    --color-approved-foreground: var(--approved-foreground);
     --color-changes: var(--changes);
 
     --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -108,7 +109,7 @@
     --muted-foreground: #5b6075;
     --accent: #e6e9ef;
     --accent-foreground: #1a1d33;
-    --destructive: #c8282d;
+    --destructive: #b42428;
     --destructive-foreground: #ffffff;
     --border: #dfe2e8;
     --input: #d3d7df;
@@ -116,8 +117,10 @@
 
     --markup: #e0393e;
     --markup-foreground: #ffffff;
-    --approved: #1e8c5a;
-    --changes: #b9740f;
+    /* Status inks reach 4.5:1 as text on their own tinted badges (checked with axe). */
+    --approved: #176d46;
+    --approved-foreground: #ffffff;
+    --changes: #82510a;
 
     /* Data series (validated for colour-blind separation and 3:1 contrast on the card). */
     --chart-1: #4a5bd4;
@@ -155,7 +158,7 @@
     --muted-foreground: #a0a5bd;
     --accent: #2a2e4c;
     --accent-foreground: #eceef4;
-    --destructive: #f0565a;
+    --destructive: #f47f82;
     --destructive-foreground: #15172a;
     --border: #2c3050;
     --input: #343958;
@@ -164,6 +167,7 @@
     --markup: #ff5a5f;
     --markup-foreground: #15172a;
     --approved: #3fbf85;
+    --approved-foreground: #0f1122;
     --changes: #e0a03a;
 
     --chart-1: #7c8af0;
@@ -286,4 +290,12 @@
     .invoice-paper .animate-stamp {
         animation: none;
     }
+}
+
+/* The invoice is always white paper, so its stamps keep the light-theme inks in dark mode too. */
+.invoice-paper {
+    --color-approved: #176d46;
+    --color-changes: #82510a;
+    --color-destructive: #b42428;
+    --color-markup: #e0393e;
 }

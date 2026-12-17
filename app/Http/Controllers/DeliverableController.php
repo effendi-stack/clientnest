@@ -121,13 +121,18 @@ class DeliverableController extends Controller
         $deliverable = Deliverable::findOrFail($version->deliverable_id);
         $this->authorize('view', $deliverable);
 
-        return response()->stream(function () use ($version) {
-            $stream = Storage::disk($version->disk)->readStream($version->path);
+        // ?thumb=1 serves the small preview made at upload, when there is one.
+        $thumb = $request->boolean('thumb') && $version->thumb_path;
+        $path = $thumb ? $version->thumb_path : $version->path;
+        $disk = Storage::disk($version->disk);
+
+        return response()->stream(function () use ($disk, $path) {
+            $stream = $disk->readStream($path);
             fpassthru($stream);
             fclose($stream);
         }, 200, [
-            'Content-Type' => $version->mime_type,
-            'Content-Length' => $version->size_bytes,
+            'Content-Type' => $thumb ? 'image/jpeg' : $version->mime_type,
+            'Content-Length' => $thumb ? $disk->size($path) : $version->size_bytes,
             'Content-Disposition' => ($request->boolean('download') ? 'attachment' : 'inline').'; filename="'.addslashes($version->original_name).'"',
             'Cache-Control' => 'private, max-age=86400, immutable',
             'X-Content-Type-Options' => 'nosniff',
@@ -152,6 +157,9 @@ class DeliverableController extends Controller
             // The key changes whenever the stored file does, so the long browser cache never shows a stale image.
             'url' => route('deliverable-versions.file', ['version' => $v, 'k' => substr(md5($v->path), 0, 10)]),
             'download_url' => route('deliverable-versions.file', ['version' => $v, 'download' => 1]),
+            'thumb_url' => $v->thumb_path
+                ? route('deliverable-versions.file', ['version' => $v, 'thumb' => 1, 'k' => substr(md5($v->thumb_path), 0, 10)])
+                : null,
         ];
     }
 

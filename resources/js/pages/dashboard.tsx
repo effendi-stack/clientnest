@@ -6,11 +6,12 @@ import { PageContainer } from '@/components/page-header';
 import { ProjectFormDialog } from '@/components/project-form-dialog';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import AppLayout from '@/layouts/app-layout';
 import { dueLabel, formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type ClientOption, type FeedItem, type Project, type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Deferred, Head, Link, usePage } from '@inertiajs/react';
 import { FolderPlus, Plus } from 'lucide-react';
 import { useState } from 'react';
 
@@ -24,11 +25,11 @@ interface Props {
     clients: ClientOption[];
     activity: FeedItem[];
     pipeline: PipelineStage[];
-    revenue: RevenueMonth[] | null;
-    replyTime: { hours: number | null; decisions: number };
+    revenue?: RevenueMonth[] | null;
+    replyTime?: { hours: number | null; decisions: number };
 }
 
-function ReplyTime({ hours, decisions, staff }: Props['replyTime'] & { staff: boolean }) {
+function ReplyTime({ hours, decisions, staff }: NonNullable<Props['replyTime']> & { staff: boolean }) {
     const value =
         hours === null
             ? null
@@ -73,6 +74,36 @@ function summary({ active, review, overdue }: Props['stats'], canCreate: boolean
     return parts.length === 1 ? `${parts[0]}.` : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
 
+/** Same shape as the chart row, so nothing jumps when the numbers arrive. */
+function InsightsSkeleton({ staff }: { staff: boolean }) {
+    const tile = (className: string) => (
+        <div className={cn('bg-card space-y-3 rounded-lg border p-5', className)}>
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-8 w-20" />
+            <Skeleton className="h-3 w-full" />
+        </div>
+    );
+
+    return (
+        <div role="status" aria-label="Loading charts" className={cn('grid gap-4', staff ? 'lg:grid-cols-[minmax(0,1fr)_320px]' : 'sm:grid-cols-2')}>
+            {staff && (
+                <div className="bg-card space-y-4 rounded-lg border p-5">
+                    <Skeleton className="h-4 w-40" />
+                    <div className="flex h-56 items-end gap-3 pt-4">
+                        {[40, 65, 50, 80, 30, 90].map((h, i) => (
+                            <Skeleton key={i} className="flex-1 rounded-b-none" style={{ height: `${h}%` }} />
+                        ))}
+                    </div>
+                </div>
+            )}
+            <div className={cn('grid gap-4', staff ? 'sm:grid-cols-2 lg:grid-cols-1 lg:content-start' : 'contents')}>
+                {tile('')}
+                {tile('h-full')}
+            </div>
+        </div>
+    );
+}
+
 export default function Dashboard({ stats, upcoming, canCreate, hasProjects, clients, activity, pipeline, revenue, replyTime }: Props) {
     const { auth, workspace } = usePage<SharedData>().props;
     const [creating, setCreating] = useState(false);
@@ -107,19 +138,25 @@ export default function Dashboard({ stats, upcoming, canCreate, hasProjects, cli
                         )}
                     </div>
                     {hasProjects && (
-                        <dl
-                            className={cn(
-                                'relative mt-7 grid gap-x-4 gap-y-5 border-t border-white/10 pt-6 sm:divide-x sm:divide-white/10',
-                                canCreate ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3',
-                            )}
-                        >
-                            {figures.map((f, i) => (
-                                <div key={f.label} className={cn('min-w-0 sm:px-6', i === 0 && 'sm:pl-0')}>
-                                    <dt className="text-sm text-white/60">{f.label}</dt>
-                                    <dd className="tabular mt-1 text-2xl leading-tight font-semibold tracking-tight sm:text-[28px]">{f.value}</dd>
-                                </div>
-                            ))}
-                        </dl>
+                        // Sized by the space the hero has, not the window, since the sidebar takes part of it.
+                        <div className="@container relative mt-7 border-t border-white/10 pt-6">
+                            <dl
+                                className={cn(
+                                    'grid grid-cols-2 gap-x-4 gap-y-5',
+                                    canCreate ? '@2xl:grid-cols-4 @2xl:divide-x' : '@xl:grid-cols-3 @xl:divide-x',
+                                    'divide-white/10',
+                                )}
+                            >
+                                {figures.map((f, i) => (
+                                    <div key={f.label} className={cn('min-w-0', canCreate ? '@2xl:px-6' : '@xl:px-6', i === 0 && 'pl-0!')}>
+                                        <dt className="text-sm text-white/60">{f.label}</dt>
+                                        <dd className="tabular mt-1 text-2xl leading-tight font-semibold tracking-tight @2xl:text-[28px]">
+                                            {f.value}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </div>
                     )}
                 </section>
 
@@ -144,20 +181,22 @@ export default function Dashboard({ stats, upcoming, canCreate, hasProjects, cli
                     </section>
                 ) : (
                     <>
-                        {revenue ? (
-                            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-                                <RevenueChart data={revenue} />
-                                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:content-start">
-                                    <ReplyTime {...replyTime} staff />
+                        <Deferred data={['revenue', 'replyTime']} fallback={<InsightsSkeleton staff={canCreate} />}>
+                            {canCreate && revenue ? (
+                                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+                                    <RevenueChart data={revenue} />
+                                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:content-start">
+                                        {replyTime && <ReplyTime {...replyTime} staff />}
+                                        <Pipeline stages={pipeline} />
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    {replyTime && <ReplyTime {...replyTime} staff={canCreate} />}
                                     <Pipeline stages={pipeline} />
                                 </div>
-                            </div>
-                        ) : (
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <ReplyTime {...replyTime} staff={canCreate} />
-                                <Pipeline stages={pipeline} />
-                            </div>
-                        )}
+                            )}
+                        </Deferred>
 
                         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
                             <section aria-labelledby="upcoming-title" className="space-y-3">

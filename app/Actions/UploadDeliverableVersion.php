@@ -10,6 +10,7 @@ use App\Models\DeliverableVersion;
 use App\Models\Project;
 use App\Models\User;
 use App\Notifications\DeliverableReadyForReview;
+use App\Support\Thumbnail;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -33,12 +34,18 @@ class UploadDeliverableVersion
             ['disk' => $disk],
         );
 
+        $thumbPath = null;
+        if (str_starts_with((string) $file->getMimeType(), 'image/') && ($thumb = Thumbnail::fromFile($file->getRealPath()))) {
+            $thumbPath = preg_replace('/\.[^.\/]+$/', '', $path).'-thumb.jpg';
+            Storage::disk($disk)->put($thumbPath, $thumb);
+        }
+
         $isNew = $deliverable === null;
 
         try {
-            $version = DB::transaction(fn () => $this->createVersion($project, $uploader, $file, $deliverable, $details, $disk, $path));
+            $version = DB::transaction(fn () => $this->createVersion($project, $uploader, $file, $deliverable, $details, $disk, $path, $thumbPath));
         } catch (Throwable $e) {
-            Storage::disk($disk)->delete($path); // don't leave orphan files behind
+            Storage::disk($disk)->delete(array_filter([$path, $thumbPath])); // don't leave orphan files behind
             throw $e;
         }
 
@@ -61,7 +68,7 @@ class UploadDeliverableVersion
         return $version;
     }
 
-    private function createVersion(Project $project, User $uploader, UploadedFile $file, ?Deliverable $deliverable, array $details, string $disk, string $path): DeliverableVersion
+    private function createVersion(Project $project, User $uploader, UploadedFile $file, ?Deliverable $deliverable, array $details, string $disk, string $path, ?string $thumbPath): DeliverableVersion
     {
         $deliverable ??= $project->deliverables()->create([
             'title' => $details['title'],
@@ -82,6 +89,7 @@ class UploadDeliverableVersion
             'number' => $next,
             'disk' => $disk,
             'path' => $path,
+            'thumb_path' => $thumbPath,
             'original_name' => $file->getClientOriginalName(),
             'mime_type' => $file->getMimeType(),
             'size_bytes' => $file->getSize(),

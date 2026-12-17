@@ -20,6 +20,7 @@ import {
     Sun,
     SunMoon,
     User,
+    Users,
 } from 'lucide-react';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
@@ -32,6 +33,7 @@ const pages = [
     { label: 'Projects', href: '/projects', icon: FolderKanban, shortcut: ['G', 'P'] },
     { label: 'Invoices', href: '/invoices', icon: ReceiptText, shortcut: ['G', 'I'] },
     { label: 'Clients', href: '/clients', icon: Building2, shortcut: ['G', 'C'], staffOnly: true },
+    { label: 'Team', href: '/team', icon: Users, shortcut: ['G', 'T'], staffOnly: true },
     { label: 'Design system', href: '/design-system', icon: Palette, shortcut: ['G', 'S'] },
     { label: 'Profile settings', href: '/settings/profile', icon: User },
     { label: 'Password', href: '/settings/password', icon: KeyRound },
@@ -45,6 +47,7 @@ const shortcuts = [
     { keys: ['G', 'P'], label: 'Go to projects' },
     { keys: ['G', 'I'], label: 'Go to invoices' },
     { keys: ['G', 'C'], label: 'Go to clients' },
+    { keys: ['G', 'T'], label: 'Go to team' },
     { keys: ['G', 'S'], label: 'Go to design system' },
 ];
 
@@ -67,6 +70,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         'g p': () => router.visit('/projects'),
         'g i': () => router.visit('/invoices'),
         'g c': () => isStaff && router.visit('/clients'),
+        'g t': () => isStaff && router.visit('/team'),
         'g s': () => router.visit('/design-system'),
     });
 
@@ -95,6 +99,9 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                             </CommandItem>
                             <CommandItem value="Create invoice" onSelect={() => run(() => router.visit('/invoices/create'))}>
                                 <Plus className="text-muted-foreground" /> Create invoice
+                            </CommandItem>
+                            <CommandItem value="Invite someone by email" onSelect={() => run(() => router.visit('/team?invite=1'))}>
+                                <Plus className="text-muted-foreground" /> Invite someone
                             </CommandItem>
                         </CommandGroup>
                     )}

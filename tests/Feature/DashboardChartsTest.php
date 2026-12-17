@@ -40,18 +40,23 @@ beforeEach(function () {
 
 it('charts six months of invoiced money, split into paid and waiting', function () {
     $this->actingAs($this->admin)->get('/dashboard')->assertInertia(fn (Assert $page) => $page
-        ->has('revenue', 6)
-        ->where('revenue.0', ['month' => '2026-07', 'paid' => 100000, 'awaiting' => 0])
-        ->where('revenue.4', ['month' => '2026-11', 'paid' => 0, 'awaiting' => 0])
-        ->where('revenue.5', ['month' => '2026-12', 'paid' => 50000, 'awaiting' => 20000])
+        ->missing('revenue') // deferred: the page paints first
         ->where('pipeline.2', ['status' => 'review', 'count' => 1])
+        ->loadDeferredProps('insights', fn (Assert $reload) => $reload
+            ->has('revenue', 6)
+            ->where('revenue.0', ['month' => '2026-07', 'paid' => 100000, 'awaiting' => 0])
+            ->where('revenue.4', ['month' => '2026-11', 'paid' => 0, 'awaiting' => 0])
+            ->where('revenue.5', ['month' => '2026-12', 'paid' => 50000, 'awaiting' => 20000])
+        )
     );
 });
 
 it('never shows the agency’s revenue to clients', function () {
     $this->actingAs($this->clientUser)->get('/dashboard')->assertInertia(fn (Assert $page) => $page
-        ->where('revenue', null)
         ->has('pipeline', 4)
-        ->has('replyTime')
+        ->loadDeferredProps('insights', fn (Assert $reload) => $reload
+            ->where('revenue', null)
+            ->has('replyTime')
+        )
     );
 });

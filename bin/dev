@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Starts everything ClientNest needs for local development: web server, queue worker,
+# websocket server (Reverb), log viewer and Vite. Run with: composer dev
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Use a PHP that is 8.2 or newer, even when the default `php` on this machine is older.
+php_ok() { "$1" -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' 2>/dev/null; }
+PHP="${PHP:-php}"
+if ! php_ok "$PHP"; then
+    for candidate in php8.4 /opt/homebrew/opt/php@8.4/bin/php /usr/local/opt/php@8.4/bin/php; do
+        if command -v "$candidate" >/dev/null 2>&1 && php_ok "$candidate"; then PHP="$candidate"; break; fi
+    done
+fi
+php_ok "$PHP" || { echo "ClientNest needs PHP 8.2 or newer. Set PHP=/path/to/php and try again." >&2; exit 1; }
+
+PORT="${PORT:-8010}"
+echo "Using $("$PHP" -r 'echo PHP_BINARY, " (PHP ", PHP_VERSION, ")";'), app on http://127.0.0.1:${PORT}"
+
+exec npx concurrently -k -c "#93c5fd,#c4b5fd,#86efac,#fb7185,#fdba74" \
+    --names=server,queue,reverb,logs,vite \
+    "\"$PHP\" artisan serve --host=127.0.0.1 --port=$PORT" \
+    "\"$PHP\" artisan queue:listen --tries=1" \
+    "\"$PHP\" artisan reverb:start" \
+    "\"$PHP\" artisan pail --timeout=0" \
+    "npm run dev"

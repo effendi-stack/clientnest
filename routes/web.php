@@ -5,10 +5,12 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliverableController;
 use App\Http\Controllers\DesignSystemController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SwitchWorkspaceController;
+use App\Http\Controllers\TeamController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -43,11 +45,22 @@ Route::middleware(['auth'])->group(function () {
     Route::get('clients', [ClientController::class, 'index'])->name('clients.index');
     Route::post('clients', [ClientController::class, 'store'])->name('clients.store');
 
+    Route::get('team', [TeamController::class, 'index'])->name('team.index');
+    Route::post('team/invitations', [TeamController::class, 'invite'])->name('team.invitations.store');
+    Route::post('team/invitations/{invitation}/resend', [TeamController::class, 'resend'])->name('team.invitations.resend');
+    Route::delete('team/invitations/{invitation}', [TeamController::class, 'revoke'])->name('team.invitations.destroy');
+    Route::post('invitations/{token}/accept', [InvitationController::class, 'accept'])->middleware('throttle:10,1')->name('invitations.accept');
+
     Route::post('workspaces/{workspace}/switch', SwitchWorkspaceController::class)->name('workspaces.switch');
 
     Route::get('design-system', [DesignSystemController::class, 'show'])->name('design-system');
     Route::post('design-system/demo', [DesignSystemController::class, 'submitDemo'])->name('design-system.demo');
 });
+
+// The link in an invitation email works whether or not you're signed in.
+Route::get('invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
+Route::post('invitations/{token}/register', [InvitationController::class, 'register'])
+    ->middleware(['guest', 'throttle:10,1'])->name('invitations.register');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

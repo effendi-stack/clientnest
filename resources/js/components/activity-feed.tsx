@@ -15,6 +15,7 @@ const icons: Record<string, { icon: LucideIcon; tone: string }> = {
     'deliverable.approved': { icon: Check, tone: 'text-approved' },
     'deliverable.changes_requested': { icon: MessageSquareWarning, tone: 'text-changes' },
     'member.added': { icon: UserPlus, tone: 'text-muted-foreground' },
+    'member.joined': { icon: UserPlus, tone: 'text-approved' },
     'comment.added': { icon: MessageSquare, tone: 'text-markup' },
     'invoice.sent': { icon: ReceiptText, tone: 'text-foreground' },
     'invoice.paid': { icon: Check, tone: 'text-approved' },
@@ -104,6 +105,12 @@ function describe(item: FeedItem, showProject: boolean): ReactNode {
                 </>
             );
         }
+        case 'member.joined':
+            return (
+                <>
+                    {who} accepted the invitation and joined {showProject ? m.project : 'the project'}
+                </>
+            );
         case 'member.added':
             return (
                 <>

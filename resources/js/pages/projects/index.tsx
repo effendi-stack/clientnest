@@ -66,7 +66,7 @@ const columns: ColumnDef<Project, unknown>[] = [
         cell: ({ row }) => {
             const due = dueLabel(row.original.due_date, row.original.status === 'done');
             return (
-                <div className="tabular">
+                <div className="tabular whitespace-nowrap">
                     <span>{formatDate(row.original.due_date)}</span>
                     {due && due.tone !== 'muted' && (
                         <span className={cn('block text-xs', due.tone === 'late' ? 'text-destructive' : 'text-changes')}>{due.text}</span>

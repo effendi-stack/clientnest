@@ -84,7 +84,7 @@ export function InvoiceDocument({ invoice, from, className }: { invoice: Invoice
                 </tbody>
             </table>
 
-            <div className="mt-6 flex items-start justify-end gap-6">
+            <div className="mt-6 flex flex-col-reverse items-end gap-6 sm:flex-row sm:items-start sm:justify-end">
                 {stamp && (
                     <div
                         key={stamp.date ?? stamp.label}

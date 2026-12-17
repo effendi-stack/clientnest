@@ -25,8 +25,11 @@ createInertiaApp({
 
         root.render(<App {...props} />);
     },
+    // Brand indigo, and only for visits slower than 250ms so fast clicks don't flash.
     progress: {
-        color: '#4B5563',
+        color: '#4352d4',
+        delay: 250,
+        showSpinner: false,
     },
 });
 

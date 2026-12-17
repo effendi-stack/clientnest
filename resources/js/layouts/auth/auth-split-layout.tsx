@@ -1,7 +1,6 @@
 import AppLogo from '@/components/app-logo';
 import { ProofSheet } from '@/components/proof-sheet';
-import { type SharedData } from '@/types';
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { CircleCheck, MessageSquare, ReceiptText } from 'lucide-react';
 
 const highlights = [
@@ -17,13 +16,12 @@ interface AuthLayoutProps {
 }
 
 export default function AuthSplitLayout({ children, title, description }: AuthLayoutProps) {
-    const { name } = usePage<SharedData>().props;
-
     return (
         <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="bg-card flex flex-col px-6 py-8 sm:px-12">
-                <Link href={route('home')} className="self-start" aria-label={`${name} home`}>
+                <Link href={route('home')} className="self-start">
                     <AppLogo />
+                    <span className="sr-only"> home</span>
                 </Link>
 
                 <div className="mx-auto flex w-full max-w-[360px] flex-1 flex-col justify-center py-12">

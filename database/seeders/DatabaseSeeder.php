@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\DecideDeliverable;
+use App\Actions\InviteToWorkspace;
 use App\Actions\MarkInvoicePaid;
 use App\Actions\SaveInvoice;
 use App\Actions\SendInvoice;
@@ -286,6 +287,10 @@ class DatabaseSeeder extends Seeder
                 ['description' => 'Usability testing sessions', 'quantity' => '3', 'unit_cents' => 85000],
             ],
         ]);
+
+        // One invitation still waiting, so the Team page has something to show.
+        Carbon::setTestNow($base->copy()->subDay());
+        app(InviteToWorkspace::class)->handle($studio, $admin, 'farid@gerakfitness.my', WorkspaceRole::Client, $projects['Investor deck']);
 
         Carbon::setTestNow();
         Auth::logout();

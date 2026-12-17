@@ -7,7 +7,7 @@ import { ProjectFormDialog } from '@/components/project-form-dialog';
 import { StatusBadge, statusLabel } from '@/components/status-badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { UploadDesignDialog } from '@/components/upload-design-dialog';
 import { useInitials } from '@/hooks/use-initials';
@@ -15,8 +15,8 @@ import AppLayout from '@/layouts/app-layout';
 import { dueLabel, formatDate, formatMoney, roleLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type ClientOption, type DeliverableSummary, type FeedItem, type Project, type SharedData, type WorkspaceRole } from '@/types';
-import { Head, router, usePage } from '@inertiajs/react';
-import { FileImage, MoreHorizontal, Pencil, Trash2, Upload, UserPlus, X } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { FileImage, Mail, MoreHorizontal, Pencil, Trash2, Upload, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 
 const statuses = ['planning', 'in_progress', 'review', 'done'] as const;
@@ -31,7 +31,8 @@ interface Props {
 }
 
 export default function ProjectShow({ project, clients, addableMembers, deliverables, activity, maxUploadKb }: Props) {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, workspace } = usePage<SharedData>().props;
+    const canInvite = workspace?.role === 'admin';
     const getInitials = useInitials();
     const [editing, setEditing] = useState(false);
     const [uploading, setUploading] = useState(false);
@@ -212,7 +213,7 @@ export default function ProjectShow({ project, clients, addableMembers, delivera
                                 <h2 id="people-title" className="text-sm font-medium">
                                     People <span className="text-muted-foreground tabular font-normal">{members.length}</span>
                                 </h2>
-                                {project.can.update && addableMembers.length > 0 && (
+                                {project.can.update && (addableMembers.length > 0 || canInvite) && (
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <Button variant="ghost" size="sm" className="-my-1 h-8">
@@ -228,6 +229,16 @@ export default function ProjectShow({ project, clients, addableMembers, delivera
                                                     </div>
                                                 </DropdownMenuItem>
                                             ))}
+                                            {canInvite && (
+                                                <>
+                                                    {addableMembers.length > 0 && <DropdownMenuSeparator />}
+                                                    <DropdownMenuItem asChild>
+                                                        <Link href={`${route('team.index')}?invite=1&project=${project.id}`}>
+                                                            <Mail /> Invite someone new by email
+                                                        </Link>
+                                                    </DropdownMenuItem>
+                                                </>
+                                            )}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 )}
