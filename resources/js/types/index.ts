@@ -21,9 +21,15 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export interface Flash {
+    success: string | null;
+    error: string | null;
+}
+
 export interface SharedData {
     name: string;
     auth: Auth;
+    flash: Flash;
     [key: string]: unknown;
 }
 

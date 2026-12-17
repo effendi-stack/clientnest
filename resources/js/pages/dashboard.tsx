@@ -1,15 +1,12 @@
+import { EmptyState } from '@/components/empty-state';
+import { PageContainer, PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, usePage } from '@inertiajs/react';
 import { FolderPlus } from 'lucide-react';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Dashboard',
-        href: '/dashboard',
-    },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/dashboard' }];
 
 function greeting(date = new Date()) {
     const hour = date.getHours();
@@ -25,32 +22,21 @@ export default function Dashboard() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
-            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-8">
-                <header className="space-y-1">
-                    <h1 className="text-[28px] leading-tight font-semibold tracking-tight">
-                        {greeting()}, {firstName}
-                    </h1>
-                    <p className="text-muted-foreground text-[15px]">Here’s what needs your attention across your projects.</p>
-                </header>
-
-                <section
-                    aria-labelledby="empty-projects"
-                    className="bg-card flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed px-6 py-20 text-center"
-                >
-                    <div className="bg-muted mb-5 flex size-12 items-center justify-center rounded-full">
-                        <FolderPlus className="text-muted-foreground size-5" />
-                    </div>
-                    <h2 id="empty-projects" className="text-lg font-semibold tracking-tight">
-                        No projects yet
-                    </h2>
-                    <p className="text-muted-foreground mt-1.5 max-w-sm text-sm text-pretty">
-                        Create a project to share designs with your client, collect their feedback and get each version approved.
-                    </p>
-                    <Button className="mt-6" disabled title="Projects arrive in week 3">
-                        Create project
-                    </Button>
+            <PageContainer>
+                <PageHeader title={`${greeting()}, ${firstName}`} description="Here’s what needs your attention across your projects." />
+                <section className="bg-card flex flex-1 items-center justify-center rounded-lg border border-dashed">
+                    <EmptyState
+                        icon={FolderPlus}
+                        title="No projects yet"
+                        description="Create a project to share designs with your client, collect their feedback and get each version approved."
+                        action={
+                            <Button disabled title="Projects arrive in week 3">
+                                Create project
+                            </Button>
+                        }
+                    />
                 </section>
-            </div>
+            </PageContainer>
         </AppLayout>
     );
 }
